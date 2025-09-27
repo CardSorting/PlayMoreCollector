@@ -7,13 +7,14 @@ import {
   CircularProgress,
   Alert,
   Paper,
-  Tabs,
-  Tab,
+  Grid,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
-  IconButton
+  IconButton,
+  useTheme,
+  useMediaQuery
 } from '@mui/material';
 import { CloudUpload, CameraAlt, Close, PhotoCamera } from '@mui/icons-material';
 import { checkCameraSupport, checkCameraSupportSync, getCameraConstraints, canvasToFile, getCameraErrorMessage } from '../../utils/cameraUtils';
@@ -29,7 +30,8 @@ const CardUpload: React.FC<CardUploadProps> = ({
   isLoading = false,
   error = null
 }) => {
-  const [tabValue, setTabValue] = useState(0);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const [cameraOpen, setCameraOpen] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -152,10 +154,6 @@ const CardUpload: React.FC<CardUploadProps> = ({
     }
   };
 
-  const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
-    setTabValue(newValue);
-  };
-
   const handleCameraOpen = () => {
     setCameraOpen(true);
     startCamera();
@@ -167,135 +165,151 @@ const CardUpload: React.FC<CardUploadProps> = ({
   };
 
   return (
-    <Box sx={{ width: '100%', maxWidth: 800, mx: 'auto', p: 3 }}>
-      <Paper sx={{ p: 4, minHeight: 400 }}>
-        <Tabs 
-          value={tabValue} 
-          onChange={handleTabChange} 
-          centered
-          sx={{ 
-            mb: 2,
-            '& .MuiTab-root': {
-              fontSize: '1.1rem',
-              py: 2,
-              px: 3,
-              minHeight: 60
-            }
-          }}
-        >
-          <Tab 
-            icon={<CloudUpload sx={{ fontSize: 28 }} />} 
-            label="Upload File" 
-            iconPosition="start"
-          />
-          <Tab 
-            icon={<CameraAlt sx={{ fontSize: 28 }} />} 
-            label="Take Photo" 
-            iconPosition="start"
-          />
-        </Tabs>
-
-        {tabValue === 0 && (
-          <Paper
-            {...getRootProps()}
-            sx={{
-              p: 6,
-              textAlign: 'center',
-              cursor: isLoading ? 'default' : 'pointer',
-              border: '3px dashed',
-              borderColor: isDragActive ? 'primary.main' : 'grey.300',
-              backgroundColor: isDragActive ? 'action.hover' : 'background.paper',
-              '&:hover': {
-                borderColor: 'primary.main',
-                backgroundColor: 'action.hover',
-                transform: 'translateY(-2px)',
-                boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
-              },
-              transition: 'all 0.3s ease-in-out',
-              mt: 3,
-              minHeight: 300,
+    <Box sx={{ width: '100%', maxWidth: 1200, mx: 'auto', p: { xs: 2, md: 3 } }}>
+      <Grid container spacing={3}>
+        {/* Upload Section */}
+        <Grid item xs={12} md={6}>
+          <Paper 
+            sx={{ 
+              p: { xs: 3, md: 4 }, 
+              height: '100%',
               display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
+              flexDirection: 'column',
+              justifyContent: 'center',
+              minHeight: { xs: 300, md: 400 }
             }}
           >
-            <input {...getInputProps()} />
+            <Box sx={{ textAlign: 'center', mb: 3 }}>
+              <CloudUpload sx={{ fontSize: { xs: 60, md: 80 }, color: 'primary.main', mb: 2 }} />
+              <Typography variant={isMobile ? 'h5' : 'h4'} component="h2" sx={{ fontWeight: 500, mb: 1 }}>
+                Upload File
+              </Typography>
+              <Typography variant="body1" color="text.secondary">
+                Upload an existing image of your card
+              </Typography>
+            </Box>
             
-            {isLoading ? (
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
-                <CircularProgress size={60} />
-                <Typography variant="h6" color="text.secondary">
-                  Processing card image...
-                </Typography>
-              </Box>
-            ) : (
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, maxWidth: 400 }}>
-                <CloudUpload sx={{ fontSize: 80, color: 'primary.main' }} />
-                <Typography variant="h4" component="h2" sx={{ fontWeight: 500 }}>
-                  {isDragActive ? 'Drop the image here' : 'Upload Card Image'}
-                </Typography>
-                <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400 }}>
-                  Drag & drop a card image here, or click to select
-                </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{ opacity: 0.8 }}>
-                  Supports: JPEG, PNG, GIF, BMP, WebP
-                </Typography>
-              </Box>
-            )}
+            <Paper
+              {...getRootProps()}
+              sx={{
+                p: { xs: 4, md: 6 },
+                textAlign: 'center',
+                cursor: isLoading ? 'default' : 'pointer',
+                border: '3px dashed',
+                borderColor: isDragActive ? 'primary.main' : 'grey.300',
+                backgroundColor: isDragActive ? 'action.hover' : 'background.paper',
+                '&:hover': {
+                  borderColor: 'primary.main',
+                  backgroundColor: 'action.hover',
+                  transform: 'translateY(-2px)',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+                },
+                transition: 'all 0.3s ease-in-out',
+                minHeight: { xs: 200, md: 250 },
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <input {...getInputProps()} />
+              
+              {isLoading ? (
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                  <CircularProgress size={isMobile ? 40 : 60} />
+                  <Typography variant={isMobile ? 'body2' : 'h6'} color="text.secondary">
+                    Processing card image...
+                  </Typography>
+                </Box>
+              ) : (
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, maxWidth: 300 }}>
+                  <Typography variant={isMobile ? 'h6' : 'h5'} component="h3" sx={{ fontWeight: 500 }}>
+                    {isDragActive ? 'Drop the image here' : 'Drag & Drop or Click'}
+                  </Typography>
+                  <Typography variant={isMobile ? 'body2' : 'body1'} color="text.secondary">
+                    Select a card image from your device
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ opacity: 0.8 }}>
+                    JPEG, PNG, GIF, BMP, WebP
+                  </Typography>
+                </Box>
+              )}
+            </Paper>
           </Paper>
-        )}
+        </Grid>
 
-        {tabValue === 1 && (
-          <Box sx={{ mt: 4, textAlign: 'center' }}>
-            {!cameraSupported ? (
-              <Alert severity="warning" sx={{ mb: 4, p: 2 }}>
-                <Typography variant="h6" sx={{ mb: 1 }}>
-                  Camera Not Available
-                </Typography>
-                <Typography variant="body2">
-                  {cameraError || 'Camera not supported on this device'}
-                </Typography>
-              </Alert>
-            ) : (
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
-                <PhotoCamera sx={{ fontSize: 80, color: 'primary.main' }} />
-                <Typography variant="h4" component="h2" sx={{ fontWeight: 500 }}>
-                  Take a Photo
-                </Typography>
-                <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400, mb: 2 }}>
-                  Capture your card using your device's camera
-                </Typography>
-                <Button
-                  variant="contained"
-                  startIcon={<PhotoCamera />}
-                  onClick={handleCameraOpen}
-                  disabled={isLoading}
-                  size="large"
-                  sx={{ 
-                    px: 4, 
-                    py: 2, 
-                    fontSize: '1.1rem',
-                    borderRadius: 2
-                  }}
-                >
-                  Open Camera
-                </Button>
-              </Box>
-            )}
-          </Box>
-        )}
-      </Paper>
+        {/* Camera Section */}
+        <Grid item xs={12} md={6}>
+          <Paper 
+            sx={{ 
+              p: { xs: 3, md: 4 }, 
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'center',
+              minHeight: { xs: 300, md: 400 }
+            }}
+          >
+            <Box sx={{ textAlign: 'center', mb: 3 }}>
+              <CameraAlt sx={{ fontSize: { xs: 60, md: 80 }, color: 'primary.main', mb: 2 }} />
+              <Typography variant={isMobile ? 'h5' : 'h4'} component="h2" sx={{ fontWeight: 500, mb: 1 }}>
+                Take Photo
+              </Typography>
+              <Typography variant="body1" color="text.secondary">
+                Capture your card using your camera
+              </Typography>
+            </Box>
+
+            <Box sx={{ textAlign: 'center' }}>
+              {!cameraSupported ? (
+                <Alert severity="warning" sx={{ mb: 3, p: 2 }}>
+                  <Typography variant={isMobile ? 'body2' : 'h6'} sx={{ mb: 1 }}>
+                    Camera Not Available
+                  </Typography>
+                  <Typography variant="caption">
+                    {cameraError || 'Camera not supported on this device'}
+                  </Typography>
+                </Alert>
+              ) : (
+                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                  <Button
+                    variant="contained"
+                    startIcon={<PhotoCamera sx={{ fontSize: { xs: 24, md: 28 } }} />}
+                    onClick={handleCameraOpen}
+                    disabled={isLoading}
+                    size="large"
+                    sx={{ 
+                      px: { xs: 3, md: 4 }, 
+                      py: { xs: 1.5, md: 2 }, 
+                      fontSize: { xs: '1rem', md: '1.1rem' },
+                      borderRadius: 2,
+                      width: { xs: '100%', sm: 'auto' },
+                      maxWidth: { xs: 300, sm: 'none' }
+                    }}
+                  >
+                    Open Camera
+                  </Button>
+                  <Typography variant={isMobile ? 'caption' : 'body2'} color="text.secondary" sx={{ opacity: 0.8 }}>
+                    Perfect for capturing new cards
+                  </Typography>
+                </Box>
+              )}
+            </Box>
+          </Paper>
+        </Grid>
+      </Grid>
 
       {/* Camera Dialog */}
       <Dialog 
         open={cameraOpen} 
         onClose={handleCameraClose}
-        maxWidth="lg"
+        maxWidth={isMobile ? false : "lg"}
         fullWidth
+        fullScreen={isMobile}
         PaperProps={{
           sx: { 
             backgroundColor: 'black',
-            maxHeight: '90vh'
+            maxHeight: isMobile ? '100vh' : '90vh',
+            margin: isMobile ? 0 : 'auto'
           }
         }}
       >
@@ -343,7 +357,7 @@ const CardUpload: React.FC<CardUploadProps> = ({
                   width: 'auto',
                   height: 'auto',
                   maxWidth: '100%',
-                  maxHeight: '70vh',
+                  maxHeight: isMobile ? '60vh' : '70vh',
                   display: stream ? 'block' : 'none',
                   aspectRatio: '1/1',
                   objectFit: 'cover'
@@ -371,13 +385,14 @@ const CardUpload: React.FC<CardUploadProps> = ({
                 }}
               >
                 <Typography 
-                  variant="body2" 
+                  variant={isMobile ? 'caption' : 'body2'}
                   sx={{ 
                     color: 'rgba(255,255,255,0.8)',
                     textAlign: 'center',
                     backgroundColor: 'rgba(0,0,0,0.5)',
-                    padding: '4px 8px',
-                    borderRadius: '4px'
+                    padding: isMobile ? '2px 6px' : '4px 8px',
+                    borderRadius: '4px',
+                    fontSize: isMobile ? '0.75rem' : '0.875rem'
                   }}
                 >
                   Frame your card here
@@ -395,16 +410,18 @@ const CardUpload: React.FC<CardUploadProps> = ({
           {!cameraError && (
             <Button
               variant="contained"
-              startIcon={<PhotoCamera sx={{ fontSize: 28 }} />}
+              startIcon={<PhotoCamera sx={{ fontSize: isMobile ? 24 : 28 }} />}
               onClick={capturePhoto}
               size="large"
               sx={{ 
                 backgroundColor: 'white',
                 color: 'black',
-                px: 4,
-                py: 2,
-                fontSize: '1.2rem',
+                px: isMobile ? 3 : 4,
+                py: isMobile ? 1.5 : 2,
+                fontSize: isMobile ? '1rem' : '1.2rem',
                 borderRadius: 2,
+                width: isMobile ? '100%' : 'auto',
+                maxWidth: isMobile ? 300 : 'none',
                 '&:hover': {
                   backgroundColor: 'grey.100'
                 }
