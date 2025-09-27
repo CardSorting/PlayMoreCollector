@@ -16,6 +16,7 @@ type AppAction =
   | { type: 'ADD_COLLECTION'; payload: Collection }
   | { type: 'UPDATE_COLLECTION'; payload: Collection }
   | { type: 'DELETE_COLLECTION'; payload: string }
+  | { type: 'REFRESH_COLLECTIONS' }
   | { type: 'SET_CARDS'; payload: TradingCard[] }
   | { type: 'ADD_CARD'; payload: TradingCard }
   | { type: 'UPDATE_CARD'; payload: TradingCard }
@@ -52,6 +53,9 @@ const appReducer = (state: AppState, action: AppAction): AppState => {
         ...state,
         collections: state.collections.filter(c => c.id !== action.payload),
       };
+    case 'REFRESH_COLLECTIONS':
+      // This action will trigger a reload in components that use it
+      return state;
     case 'SET_CARDS':
       return { ...state, currentCards: action.payload };
     case 'ADD_CARD':

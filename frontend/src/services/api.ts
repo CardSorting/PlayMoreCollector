@@ -87,26 +87,27 @@ export const cardsApi = {
     return response.data;
   },
 
-  parseFromImage: async (imageBase64: string, collectionId: string, preferredGameType?: string): Promise<CardParseResponse> => {
+  parseFromImage: async (imageBase64: string, preferredGameType?: string): Promise<CardParseResponse> => {
     const response = await api.post('/cards/parse', {
       image_base64: imageBase64,
-      collection_id: collectionId,
       preferred_game_type: preferredGameType
     });
     return response.data;
   },
 
-  uploadAndParse: async (file: File, collectionId?: string): Promise<CardParseResponse> => {
+  uploadAndParse: async (file: File): Promise<CardParseResponse> => {
     const formData = new FormData();
     formData.append('file', file);
-    if (collectionId) {
-      formData.append('collection_id', collectionId);
-    }
     const response = await api.post('/cards/upload-and-parse', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
     });
+    return response.data;
+  },
+
+  createWithAutoCollection: async (cardData: any): Promise<TradingCard> => {
+    const response = await api.post('/cards/create-with-auto-collection', cardData);
     return response.data;
   }
 };

@@ -6,14 +6,12 @@ import CollectionCard from './CollectionCard';
 interface CollectionsGridProps {
   collections: Collection[];
   onCollectionClick: (collection: Collection) => void;
-  onAddCard: (collection: Collection) => void;
   onDeleteCollection: (collectionId: string) => void;
 }
 
 const CollectionsGrid: React.FC<CollectionsGridProps> = ({
   collections,
   onCollectionClick,
-  onAddCard,
   onDeleteCollection
 }) => {
   if (collections.length === 0) {
@@ -33,7 +31,7 @@ const CollectionsGrid: React.FC<CollectionsGridProps> = ({
           No Collections Yet
         </Typography>
         <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 400 }}>
-          Create your first collection to start organizing your trading cards
+          Upload your first card to automatically create collections organized by game type
         </Typography>
       </Box>
     );
@@ -46,7 +44,6 @@ const CollectionsGrid: React.FC<CollectionsGridProps> = ({
           <CollectionCard
             collection={collection}
             onCardClick={onCollectionClick}
-            onAddCard={onAddCard}
             onDelete={onDeleteCollection}
           />
         </Grid>

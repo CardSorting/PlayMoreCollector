@@ -79,7 +79,6 @@ class CardGameTypeInfo(BaseModel):
 
 class CardParseRequest(BaseModel):
     image_base64: str
-    collection_id: str
     preferred_game_type: Optional[CardGameType] = None
 
 

@@ -2,11 +2,42 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from typing import List
 from ..database import get_db
-from ..models import Collection, TradingCard
+from ..models import Collection, TradingCard, CardGameType
 from ..schemas import Collection as CollectionSchema, CollectionCreate, CollectionUpdate, CollectionWithCards
 from ..services.card_game_services.card_game_manager import CardGameManager
 
 router = APIRouter(prefix="/collections", tags=["collections"])
+
+
+def get_or_create_collection_for_game_type(game_type: CardGameType, db: Session) -> Collection:
+    """Get existing collection for game type or create a new one"""
+    # Check if collection already exists for this game type
+    existing_collection = db.query(Collection).filter(
+        Collection.preferred_game_type == game_type
+    ).first()
+    
+    if existing_collection:
+        return existing_collection
+    
+    # Create new collection for this game type
+    game_type_names = {
+        CardGameType.MAGIC_THE_GATHERING: "Magic: The Gathering Collection",
+        CardGameType.POKEMON: "Pokémon Collection",
+        CardGameType.YUGIOH: "Yu-Gi-Oh! Collection",
+        CardGameType.OTHER: "Other Cards Collection"
+    }
+    
+    new_collection = Collection(
+        name=game_type_names.get(game_type, f"{game_type.value.title()} Collection"),
+        description=f"Automatically created collection for {game_type_names.get(game_type, game_type.value)} cards",
+        preferred_game_type=game_type,
+        card_count=0
+    )
+    
+    db.add(new_collection)
+    db.commit()
+    db.refresh(new_collection)
+    return new_collection
 
 
 @router.get("/", response_model=List[CollectionSchema])

@@ -64,7 +64,6 @@ export interface CardGameTypeInfo {
 
 export interface CardParseRequest {
   image_base64: string;
-  collection_id: string;
   preferred_game_type?: CardGameType;
 }
 

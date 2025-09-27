@@ -9,7 +9,6 @@ import {
   Chip
 } from '@mui/material';
 import {
-  CameraAlt,
   Delete,
   CollectionsBookmarkOutlined
 } from '@mui/icons-material';
@@ -18,14 +17,12 @@ import { Collection } from '../../types';
 interface CollectionCardProps {
   collection: Collection;
   onCardClick: (collection: Collection) => void;
-  onAddCard: (collection: Collection) => void;
   onDelete: (collectionId: string) => void;
 }
 
 const CollectionCard: React.FC<CollectionCardProps> = ({
   collection,
   onCardClick,
-  onAddCard,
   onDelete
 }) => {
   return (
@@ -64,28 +61,16 @@ const CollectionCard: React.FC<CollectionCardProps> = ({
           <Typography variant="h6" component="h2" noWrap sx={{ flexGrow: 1 }}>
             {collection.name}
           </Typography>
-          <Box>
-            <IconButton
-              size="small"
-              onClick={(e) => {
-                e.stopPropagation();
-                onAddCard(collection);
-              }}
-              aria-label="add card"
-            >
-              <CameraAlt fontSize="small" />
-            </IconButton>
-            <IconButton
-              size="small"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete(collection.id);
-              }}
-              aria-label="delete collection"
-            >
-              <Delete fontSize="small" />
-            </IconButton>
-          </Box>
+          <IconButton
+            size="small"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(collection.id);
+            }}
+            aria-label="delete collection"
+          >
+            <Delete fontSize="small" />
+          </IconButton>
         </Box>
         
         <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>

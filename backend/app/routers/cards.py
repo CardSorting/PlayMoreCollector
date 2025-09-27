@@ -9,6 +9,7 @@ from ..schemas import TradingCard as TradingCardSchema, TradingCardCreate, Tradi
 from ..services.moondream_service import MoondreamService
 from ..services.card_game_services.card_game_manager import CardGameManager
 from ..config import settings
+from .collections import get_or_create_collection_for_game_type
 
 router = APIRouter(prefix="/cards", tags=["cards"])
 
@@ -48,6 +49,43 @@ async def create_card(card: TradingCardCreate, db: Session = Depends(get_db)):
     
     # Update collection card count
     collection.card_count = db.query(TradingCard).filter(TradingCard.collection_id == card.collection_id).count()
+    db.commit()
+    
+    return db_card
+
+
+@router.post("/create-with-auto-collection", response_model=TradingCardSchema)
+async def create_card_with_auto_collection(card_data: dict, db: Session = Depends(get_db)):
+    """Create a new card and automatically assign it to the appropriate collection based on game type"""
+    from ..models import CardGameType
+    
+    # Get game type from card data
+    game_type = CardGameType(card_data.get('game_type', CardGameType.MAGIC_THE_GATHERING))
+    
+    # Get or create collection for this game type
+    collection = get_or_create_collection_for_game_type(game_type, db)
+    
+    # Create card with the collection ID
+    card_create_data = TradingCardCreate(
+        name=card_data['name'],
+        set_name=card_data.get('set_name'),
+        rarity=card_data.get('rarity'),
+        card_type=card_data.get('card_type'),
+        description=card_data.get('description'),
+        image_path=card_data['image_path'],
+        extracted_text=card_data.get('extracted_text'),
+        game_type=game_type,
+        game_specific_data=card_data.get('game_specific_data'),
+        collection_id=collection.id
+    )
+    
+    db_card = TradingCard(**card_create_data.dict())
+    db.add(db_card)
+    db.commit()
+    db.refresh(db_card)
+    
+    # Update collection card count
+    collection.card_count = db.query(TradingCard).filter(TradingCard.collection_id == collection.id).count()
     db.commit()
     
     return db_card
@@ -111,12 +149,6 @@ async def upload_card_image(file: UploadFile = File(...)):
 @router.post("/parse", response_model=CardParseResponse)
 async def parse_card_from_image(request: CardParseRequest, db: Session = Depends(get_db)):
     """Parse card information from an uploaded image"""
-    # Verify collection exists (only if collection_id is provided)
-    if request.collection_id:
-        collection = db.query(Collection).filter(Collection.id == request.collection_id).first()
-        if not collection:
-            raise HTTPException(status_code=404, detail="Collection not found")
-    
     # Initialize services
     moondream_service = MoondreamService()
     card_game_manager = CardGameManager()
@@ -145,18 +177,11 @@ async def parse_card_from_image(request: CardParseRequest, db: Session = Depends
 @router.post("/upload-and-parse", response_model=CardParseResponse)
 async def upload_and_parse_card(
     file: UploadFile = File(...),
-    collection_id: str = None,
     db: Session = Depends(get_db)
 ):
     """Upload image and parse card information"""
     if not file.content_type.startswith('image/'):
         raise HTTPException(status_code=400, detail="File must be an image")
-    
-    # Verify collection exists
-    if collection_id:
-        collection = db.query(Collection).filter(Collection.id == collection_id).first()
-        if not collection:
-            raise HTTPException(status_code=404, detail="Collection not found")
     
     # Read and encode image
     content = await file.read()
@@ -164,8 +189,7 @@ async def upload_and_parse_card(
     
     # Create parse request
     parse_request = CardParseRequest(
-        image_base64=image_base64,
-        collection_id=collection_id or ""
+        image_base64=image_base64
     )
     
     # Parse the card

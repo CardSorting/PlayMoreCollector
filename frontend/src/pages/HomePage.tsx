@@ -2,33 +2,23 @@ import React, { useState, useEffect } from 'react';
 import {
   Box,
   Fab,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
   Alert,
   CircularProgress
 } from '@mui/material';
-import { Add, CameraAlt } from '@mui/icons-material';
+import { CameraAlt } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../contexts/AppContext';
 import { collectionsApi } from '../services/api';
-import { Collection, CardGameTypeInfo } from '../types';
+import { Collection } from '../types';
 import Header from '../components/Layout/Header';
 import CollectionsGrid from '../components/Collections/CollectionsGrid';
-import AddCollectionDialog from '../components/Collections/AddCollectionDialog';
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const { state, dispatch } = useApp();
-  const [showAddCollection, setShowAddCollection] = useState(false);
-  const [showCameraOptions, setShowCameraOptions] = useState(false);
 
   useEffect(() => {
     loadCollections();
-    loadGameTypes();
   }, []);
 
   const loadCollections = async () => {
@@ -43,32 +33,6 @@ const HomePage: React.FC = () => {
     }
   };
 
-  const loadGameTypes = async () => {
-    try {
-      // This would load game types from API
-      const gameTypes: CardGameTypeInfo[] = [
-        { id: 'mtg', display_name: 'Magic: The Gathering', card_fields: [], rarity_levels: [], card_types: [] },
-        { id: 'pokemon', display_name: 'Pokémon TCG', card_fields: [], rarity_levels: [], card_types: [] },
-        { id: 'yugioh', display_name: 'Yu-Gi-Oh!', card_fields: [], rarity_levels: [], card_types: [] },
-        { id: 'other', display_name: 'Other', card_fields: [], rarity_levels: [], card_types: [] }
-      ];
-      dispatch({ type: 'SET_GAME_TYPES', payload: gameTypes });
-    } catch (error) {
-      console.error('Failed to load game types:', error);
-    }
-  };
-
-  const handleCreateCollection = async (collectionData: any) => {
-    try {
-      dispatch({ type: 'SET_LOADING', payload: true });
-      const newCollection = await collectionsApi.create(collectionData);
-      dispatch({ type: 'ADD_COLLECTION', payload: newCollection });
-    } catch (error) {
-      dispatch({ type: 'SET_ERROR', payload: 'Failed to create collection' });
-    } finally {
-      dispatch({ type: 'SET_LOADING', payload: false });
-    }
-  };
 
   const handleDeleteCollection = async (collectionId: string) => {
     if (window.confirm('Are you sure you want to delete this collection? This will also delete all cards in this collection.')) {
@@ -88,16 +52,8 @@ const HomePage: React.FC = () => {
     navigate(`/collections/${collection.id}`);
   };
 
-  const handleAddCard = (collection: Collection) => {
-    navigate(`/collections/${collection.id}/upload`);
-  };
-
   const handleCameraClick = () => {
-    if (state.collections.length === 0) {
-      alert('Please create a collection first');
-      return;
-    }
-    setShowCameraOptions(true);
+    navigate('/upload');
   };
 
   if (state.isLoading && state.collections.length === 0) {
@@ -121,54 +77,17 @@ const HomePage: React.FC = () => {
       <CollectionsGrid
         collections={state.collections}
         onCollectionClick={handleCollectionClick}
-        onAddCard={handleAddCard}
         onDeleteCollection={handleDeleteCollection}
       />
       
       <Fab
         color="primary"
-        aria-label="add collection"
+        aria-label="add card"
         sx={{ position: 'fixed', bottom: 16, right: 16 }}
-        onClick={() => setShowAddCollection(true)}
+        onClick={handleCameraClick}
       >
-        <Add />
+        <CameraAlt />
       </Fab>
-
-      {/* Add Collection Dialog */}
-      <AddCollectionDialog
-        open={showAddCollection}
-        onClose={() => setShowAddCollection(false)}
-        onSubmit={handleCreateCollection}
-        gameTypes={state.gameTypes}
-      />
-
-      {/* Camera Options Dialog */}
-      <Dialog open={showCameraOptions} onClose={() => setShowCameraOptions(false)}>
-        <DialogTitle>Add Card to Collection</DialogTitle>
-        <DialogContent>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Select a collection to add a card to:
-          </Typography>
-          {state.collections.map((collection) => (
-            <Button
-              key={collection.id}
-              fullWidth
-              variant="outlined"
-              startIcon={<CameraAlt />}
-              onClick={() => {
-                setShowCameraOptions(false);
-                handleAddCard(collection);
-              }}
-              sx={{ mb: 1, justifyContent: 'flex-start' }}
-            >
-              {collection.name} ({collection.card_count} cards)
-            </Button>
-          ))}
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setShowCameraOptions(false)}>Cancel</Button>
-        </DialogActions>
-      </Dialog>
 
     </Box>
   );
