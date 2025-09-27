@@ -22,7 +22,10 @@ export const checkCameraSupport = (): CameraCapabilities => {
   // Check if we're in a secure context (HTTPS or localhost)
   capabilities.isSecureContext = window.isSecureContext || 
     window.location.hostname === 'localhost' || 
-    window.location.hostname === '127.0.0.1';
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname.startsWith('192.168.') ||
+    window.location.hostname.startsWith('10.') ||
+    window.location.hostname.startsWith('172.');
 
   // Check if getUserMedia is available
   capabilities.hasGetUserMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);

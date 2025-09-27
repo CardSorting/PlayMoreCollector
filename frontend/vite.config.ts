@@ -7,7 +7,9 @@ export default defineConfig({
   server: {
     port: 3000,
     host: true, // Allow external connections for mobile access
-    https: true, // Enable HTTPS for camera access
+    // HTTPS is optional - camera will work on localhost without HTTPS
+    // Uncomment the line below if you need HTTPS for camera access on mobile devices
+    // https: true,
     proxy: {
       '/api': {
         target: 'http://localhost:8000',
