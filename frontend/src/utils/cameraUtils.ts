@@ -10,9 +10,9 @@ export interface CameraCapabilities {
 }
 
 /**
- * Check if the browser supports camera access
+ * Check if the browser supports camera access (async version)
  */
-export const checkCameraSupport = (): CameraCapabilities => {
+export const checkCameraSupport = async (): Promise<CameraCapabilities> => {
   const capabilities: CameraCapabilities = {
     hasCamera: false,
     hasGetUserMedia: false,
@@ -32,11 +32,13 @@ export const checkCameraSupport = (): CameraCapabilities => {
 
   // Check if we have any video input devices
   if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
-    navigator.mediaDevices.enumerateDevices().then(devices => {
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
       capabilities.hasCamera = devices.some(device => device.kind === 'videoinput');
-    }).catch(() => {
+    } catch (error) {
+      console.warn('Error enumerating devices:', error);
       capabilities.hasCamera = false;
-    });
+    }
   }
 
   // Determine error message
@@ -46,6 +48,37 @@ export const checkCameraSupport = (): CameraCapabilities => {
     capabilities.error = 'Camera access not supported by this browser';
   } else if (!capabilities.hasCamera) {
     capabilities.error = 'No camera detected on this device';
+  }
+
+  return capabilities;
+};
+
+/**
+ * Check if the browser supports camera access (sync version for initial check)
+ */
+export const checkCameraSupportSync = (): CameraCapabilities => {
+  const capabilities: CameraCapabilities = {
+    hasCamera: true, // Assume true initially, will be checked async
+    hasGetUserMedia: false,
+    isSecureContext: false
+  };
+
+  // Check if we're in a secure context (HTTPS or localhost)
+  capabilities.isSecureContext = window.isSecureContext || 
+    window.location.hostname === 'localhost' || 
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname.startsWith('192.168.') ||
+    window.location.hostname.startsWith('10.') ||
+    window.location.hostname.startsWith('172.');
+
+  // Check if getUserMedia is available
+  capabilities.hasGetUserMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+
+  // Determine error message
+  if (!capabilities.isSecureContext) {
+    capabilities.error = 'Camera access requires HTTPS or localhost';
+  } else if (!capabilities.hasGetUserMedia) {
+    capabilities.error = 'Camera access not supported by this browser';
   }
 
   return capabilities;

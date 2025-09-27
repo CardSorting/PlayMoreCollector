@@ -16,7 +16,7 @@ import {
   IconButton
 } from '@mui/material';
 import { CloudUpload, CameraAlt, Close, PhotoCamera } from '@mui/icons-material';
-import { checkCameraSupport, getCameraConstraints, canvasToFile, getCameraErrorMessage } from '../../utils/cameraUtils';
+import { checkCameraSupport, checkCameraSupportSync, getCameraConstraints, canvasToFile, getCameraErrorMessage } from '../../utils/cameraUtils';
 
 interface CardUploadProps {
   onUpload: (file: File) => void;
@@ -40,11 +40,24 @@ const CardUpload: React.FC<CardUploadProps> = ({
 
   // Check camera support on component mount
   useEffect(() => {
-    const capabilities = checkCameraSupport();
-    setCameraSupported(capabilities.hasCamera && capabilities.hasGetUserMedia && capabilities.isSecureContext);
-    if (capabilities.error) {
-      setCameraError(capabilities.error);
-    }
+    const checkSupport = async () => {
+      // First do a quick sync check
+      const syncCapabilities = checkCameraSupportSync();
+      if (syncCapabilities.error) {
+        setCameraError(syncCapabilities.error);
+        setCameraSupported(false);
+        return;
+      }
+      
+      // Then do the full async check
+      const capabilities = await checkCameraSupport();
+      setCameraSupported(capabilities.hasCamera && capabilities.hasGetUserMedia && capabilities.isSecureContext);
+      if (capabilities.error) {
+        setCameraError(capabilities.error);
+      }
+    };
+    
+    checkSupport();
   }, []);
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
@@ -65,6 +78,21 @@ const CardUpload: React.FC<CardUploadProps> = ({
   const startCamera = async () => {
     try {
       setCameraError(null);
+      
+      // First check if we have permissions
+      if (navigator.permissions) {
+        try {
+          const permission = await navigator.permissions.query({ name: 'camera' as PermissionName });
+          if (permission.state === 'denied') {
+            setCameraError('Camera access has been denied. Please enable camera permissions in your browser settings and refresh the page.');
+            return;
+          }
+        } catch (permError) {
+          console.warn('Could not check camera permissions:', permError);
+          // Continue anyway, as permission checking is not supported in all browsers
+        }
+      }
+      
       const constraints = getCameraConstraints();
       const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
       setStream(mediaStream);
