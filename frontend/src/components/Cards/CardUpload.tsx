@@ -32,7 +32,6 @@ const CardUpload: React.FC<CardUploadProps> = ({
   const [tabValue, setTabValue] = useState(0);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
-  const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [cameraSupported, setCameraSupported] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -114,10 +113,9 @@ const CardUpload: React.FC<CardUploadProps> = ({
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
-    setCapturedImage(null);
   };
 
-  const capturePhoto = () => {
+  const capturePhoto = async () => {
     if (videoRef.current && canvasRef.current) {
       const video = videoRef.current;
       const canvas = canvasRef.current;
@@ -140,22 +138,16 @@ const CardUpload: React.FC<CardUploadProps> = ({
           0, 0, size, size               // Destination rectangle (full canvas)
         );
         
-        const imageDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-        setCapturedImage(imageDataUrl);
-      }
-    }
-  };
-
-  const useCapturedImage = async () => {
-    if (capturedImage && canvasRef.current) {
-      try {
-        const file = await canvasToFile(canvasRef.current, 'camera-capture.jpg', 0.8);
-        onUpload(file);
-        setCameraOpen(false);
-        stopCamera();
-      } catch (error) {
-        console.error('Error converting captured image:', error);
-        setCameraError('Failed to process captured image');
+        // Automatically use the captured image
+        try {
+          const file = await canvasToFile(canvas, 'camera-capture.jpg', 0.8);
+          onUpload(file);
+          setCameraOpen(false);
+          stopCamera();
+        } catch (error) {
+          console.error('Error converting captured image:', error);
+          setCameraError('Failed to process captured image');
+        }
       }
     }
   };
@@ -302,7 +294,7 @@ const CardUpload: React.FC<CardUploadProps> = ({
                 Try Again
               </Button>
             </Box>
-          ) : !capturedImage ? (
+          ) : (
             <Box sx={{ position: 'relative', width: '100%', display: 'flex', justifyContent: 'center' }}>
               <video
                 ref={videoRef}
@@ -354,21 +346,6 @@ const CardUpload: React.FC<CardUploadProps> = ({
                 </Typography>
               </Box>
             </Box>
-          ) : (
-            <Box sx={{ textAlign: 'center', display: 'flex', justifyContent: 'center' }}>
-              <img
-                src={capturedImage}
-                alt="Captured"
-                style={{
-                  maxWidth: '100%',
-                  maxHeight: '70vh',
-                  objectFit: 'contain',
-                  aspectRatio: '1/1',
-                  borderRadius: '8px',
-                  border: '2px solid rgba(255,255,255,0.3)'
-                }}
-              />
-            </Box>
           )}
         </DialogContent>
         
@@ -377,7 +354,7 @@ const CardUpload: React.FC<CardUploadProps> = ({
           p: 2,
           backgroundColor: 'rgba(0,0,0,0.8)'
         }}>
-          {!cameraError && !capturedImage && (
+          {!cameraError && (
             <Button
               variant="contained"
               startIcon={<PhotoCamera />}
@@ -393,45 +370,6 @@ const CardUpload: React.FC<CardUploadProps> = ({
             >
               Capture Photo
             </Button>
-          )}
-          {!cameraError && capturedImage && (
-            <Box sx={{ display: 'flex', gap: 2 }}>
-              <Button
-                variant="outlined"
-                onClick={async () => {
-                  setCapturedImage(null);
-                  // Stop current stream and restart camera to ensure it's working
-                  stopCamera();
-                  // Small delay to ensure stream is properly stopped
-                  setTimeout(() => {
-                    startCamera();
-                  }, 100);
-                }}
-                sx={{ 
-                  borderColor: 'white',
-                  color: 'white',
-                  '&:hover': {
-                    borderColor: 'grey.300',
-                    backgroundColor: 'rgba(255,255,255,0.1)'
-                  }
-                }}
-              >
-                Retake
-              </Button>
-              <Button
-                variant="contained"
-                onClick={useCapturedImage}
-                sx={{ 
-                  backgroundColor: 'white',
-                  color: 'black',
-                  '&:hover': {
-                    backgroundColor: 'grey.100'
-                  }
-                }}
-              >
-                Use Photo
-              </Button>
-            </Box>
           )}
         </DialogActions>
       </Dialog>

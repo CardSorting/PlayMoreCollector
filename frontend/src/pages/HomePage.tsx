@@ -19,16 +19,12 @@ import { Collection, CardGameTypeInfo } from '../types';
 import Header from '../components/Layout/Header';
 import CollectionsGrid from '../components/Collections/CollectionsGrid';
 import AddCollectionDialog from '../components/Collections/AddCollectionDialog';
-import CardUpload from '../components/Cards/CardUpload';
 
 const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const { state, dispatch } = useApp();
   const [showAddCollection, setShowAddCollection] = useState(false);
   const [showCameraOptions, setShowCameraOptions] = useState(false);
-  const [selectedCollection, setSelectedCollection] = useState<Collection | null>(null);
-  const [showCardUpload, setShowCardUpload] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
 
   useEffect(() => {
     loadCollections();
@@ -93,43 +89,7 @@ const HomePage: React.FC = () => {
   };
 
   const handleAddCard = (collection: Collection) => {
-    setSelectedCollection(collection);
-    setShowCardUpload(true);
-  };
-
-  const handleCardUpload = async (file: File) => {
-    if (!selectedCollection) return;
-
-    try {
-      setUploadError(null);
-      dispatch({ type: 'SET_LOADING', payload: true });
-      
-      const parseResponse = await cardsApi.uploadAndParse(file, selectedCollection.id);
-      
-      // Create card with parsed data
-      const cardData = {
-        name: parseResponse.card_data.name || 'Unknown Card',
-        set_name: parseResponse.card_data.set,
-        rarity: parseResponse.card_data.rarity,
-        card_type: parseResponse.card_data.type,
-        description: parseResponse.card_data.description,
-        image_path: '', // This would be set by the backend
-        game_type: parseResponse.detected_game_type,
-        collection_id: selectedCollection.id
-      };
-
-      const newCard = await cardsApi.create(cardData);
-      dispatch({ type: 'ADD_CARD', payload: newCard });
-      
-      // Refresh collections to update card count
-      await loadCollections();
-      setShowCardUpload(false);
-      setSelectedCollection(null);
-    } catch (error) {
-      setUploadError('Failed to upload and parse card');
-    } finally {
-      dispatch({ type: 'SET_LOADING', payload: false });
-    }
+    navigate(`/collections/${collection.id}/upload`);
   };
 
   const handleCameraClick = () => {
@@ -210,37 +170,6 @@ const HomePage: React.FC = () => {
         </DialogActions>
       </Dialog>
 
-      {/* Card Upload Dialog */}
-      <Dialog 
-        open={showCardUpload} 
-        onClose={() => {
-          setShowCardUpload(false);
-          setSelectedCollection(null);
-          setUploadError(null);
-        }}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle>
-          Add Card to {selectedCollection?.name}
-        </DialogTitle>
-        <DialogContent>
-          <CardUpload
-            onUpload={handleCardUpload}
-            isLoading={state.isLoading}
-            error={uploadError}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => {
-            setShowCardUpload(false);
-            setSelectedCollection(null);
-            setUploadError(null);
-          }}>
-            Cancel
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Box>
   );
 };

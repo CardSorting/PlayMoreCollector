@@ -8,12 +8,9 @@ import {
   Breadcrumbs,
   Link,
   Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button
+  DialogContent
 } from '@mui/material';
-import { Add, ArrowBack } from '@mui/icons-material';
+import { Add } from '@mui/icons-material';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useApp } from '../contexts/AppContext';
 import { collectionsApi, cardsApi } from '../services/api';
@@ -21,7 +18,6 @@ import { Collection, TradingCard } from '../types';
 import Header from '../components/Layout/Header';
 import CardsGrid from '../components/Cards/CardsGrid';
 import CardDetail from '../components/Cards/CardDetail';
-import CardUpload from '../components/Cards/CardUpload';
 
 const CollectionPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -29,9 +25,7 @@ const CollectionPage: React.FC = () => {
   const { state, dispatch } = useApp();
   const [collection, setCollection] = useState<Collection | null>(null);
   const [selectedCard, setSelectedCard] = useState<TradingCard | null>(null);
-  const [showCardUpload, setShowCardUpload] = useState(false);
   const [showCardDetail, setShowCardDetail] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
 
   useEffect(() => {
     if (id) {
@@ -64,40 +58,6 @@ const CollectionPage: React.FC = () => {
   const handleCardClick = (card: TradingCard) => {
     setSelectedCard(card);
     setShowCardDetail(true);
-  };
-
-  const handleCardUpload = async (file: File) => {
-    if (!id) return;
-
-    try {
-      setUploadError(null);
-      dispatch({ type: 'SET_LOADING', payload: true });
-      
-      const parseResponse = await cardsApi.uploadAndParse(file, id);
-      
-      // Create card with parsed data
-      const cardData = {
-        name: parseResponse.card_data.name || 'Unknown Card',
-        set_name: parseResponse.card_data.set,
-        rarity: parseResponse.card_data.rarity,
-        card_type: parseResponse.card_data.type,
-        description: parseResponse.card_data.description,
-        image_path: '', // This would be set by the backend
-        game_type: parseResponse.detected_game_type,
-        collection_id: id
-      };
-
-      const newCard = await cardsApi.create(cardData);
-      dispatch({ type: 'ADD_CARD', payload: newCard });
-      
-      // Refresh collection data
-      await loadCollection(id);
-      setShowCardUpload(false);
-    } catch (error) {
-      setUploadError('Failed to upload and parse card');
-    } finally {
-      dispatch({ type: 'SET_LOADING', payload: false });
-    }
   };
 
   const handleDeleteCard = async (cardId: string) => {
@@ -186,32 +146,10 @@ const CollectionPage: React.FC = () => {
         color="primary"
         aria-label="add card"
         sx={{ position: 'fixed', bottom: 16, right: 16 }}
-        onClick={() => setShowCardUpload(true)}
+        onClick={() => navigate(`/collections/${id}/upload`)}
       >
         <Add />
       </Fab>
-
-      {/* Card Upload Dialog */}
-      <Dialog 
-        open={showCardUpload} 
-        onClose={() => {
-          setShowCardUpload(false);
-          setUploadError(null);
-        }}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle>
-          Add Card to {collection.name}
-        </DialogTitle>
-        <DialogContent>
-          <CardUpload
-            onUpload={handleCardUpload}
-            isLoading={state.isLoading}
-            error={uploadError}
-          />
-        </DialogContent>
-      </Dialog>
 
       {/* Card Detail Dialog */}
       <Dialog 

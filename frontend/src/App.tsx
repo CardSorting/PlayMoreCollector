@@ -5,6 +5,7 @@ import { CssBaseline, Box } from '@mui/material';
 import { AppProvider } from './contexts/AppContext';
 import HomePage from './pages/HomePage';
 import CollectionPage from './pages/CollectionPage';
+import UploadPage from './pages/UploadPage';
 
 const theme = createTheme({
   palette: {
@@ -43,6 +44,7 @@ function App() {
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/collections/:id" element={<CollectionPage />} />
+              <Route path="/collections/:collectionId/upload" element={<UploadPage />} />
             </Routes>
           </Box>
         </Router>
