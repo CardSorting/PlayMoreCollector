@@ -14,7 +14,7 @@ import {
 import { Add, CameraAlt } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../contexts/AppContext';
-import { collectionsApi, cardsApi } from '../services/api';
+import { collectionsApi } from '../services/api';
 import { Collection, CardGameTypeInfo } from '../types';
 import Header from '../components/Layout/Header';
 import CollectionsGrid from '../components/Collections/CollectionsGrid';

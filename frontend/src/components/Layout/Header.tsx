@@ -3,8 +3,7 @@ import {
   AppBar,
   Toolbar,
   Typography,
-  IconButton,
-  Box
+  IconButton
 } from '@mui/material';
 import { CameraAlt } from '@mui/icons-material';
 

@@ -6,9 +6,7 @@ import {
   Alert,
   CircularProgress,
   Breadcrumbs,
-  Link,
-  Dialog,
-  DialogContent
+  Link
 } from '@mui/material';
 import { Add } from '@mui/icons-material';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -17,15 +15,12 @@ import { collectionsApi, cardsApi } from '../services/api';
 import { Collection, TradingCard } from '../types';
 import Header from '../components/Layout/Header';
 import CardsGrid from '../components/Cards/CardsGrid';
-import CardDetail from '../components/Cards/CardDetail';
 
 const CollectionPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { state, dispatch } = useApp();
   const [collection, setCollection] = useState<Collection | null>(null);
-  const [selectedCard, setSelectedCard] = useState<TradingCard | null>(null);
-  const [showCardDetail, setShowCardDetail] = useState(false);
 
   useEffect(() => {
     if (id) {
@@ -56,8 +51,7 @@ const CollectionPage: React.FC = () => {
   };
 
   const handleCardClick = (card: TradingCard) => {
-    setSelectedCard(card);
-    setShowCardDetail(true);
+    navigate(`/cards/${card.id}`);
   };
 
   const handleDeleteCard = async (cardId: string) => {
@@ -151,20 +145,6 @@ const CollectionPage: React.FC = () => {
         <Add />
       </Fab>
 
-      {/* Card Detail Dialog */}
-      <Dialog 
-        open={showCardDetail} 
-        onClose={() => {
-          setShowCardDetail(false);
-          setSelectedCard(null);
-        }}
-        maxWidth="md"
-        fullWidth
-      >
-        <DialogContent>
-          {selectedCard && <CardDetail card={selectedCard} />}
-        </DialogContent>
-      </Dialog>
     </Box>
   );
 };

@@ -34,13 +34,13 @@ const CardDetail: React.FC<CardDetailProps> = ({ card }) => {
   const gameSpecificData = getGameSpecificData();
 
   return (
-    <Card sx={{ maxWidth: 600, mx: 'auto' }}>
+    <Card sx={{ maxWidth: 800, mx: 'auto', boxShadow: 3 }}>
       <CardMedia
         component="img"
-        height="400"
+        height="500"
         image={`/api/uploads/${card.image_path}`}
         alt={card.name}
-        sx={{ objectFit: 'contain', p: 2 }}
+        sx={{ objectFit: 'contain', p: 3 }}
       />
       
       <CardContent>

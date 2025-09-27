@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { CssBaseline, Box } from '@mui/material';
@@ -6,6 +5,7 @@ import { AppProvider } from './contexts/AppContext';
 import HomePage from './pages/HomePage';
 import CollectionPage from './pages/CollectionPage';
 import UploadPage from './pages/UploadPage';
+import CardDetailPage from './pages/CardDetailPage';
 
 const theme = createTheme({
   palette: {
@@ -45,6 +45,7 @@ function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/collections/:id" element={<CollectionPage />} />
               <Route path="/collections/:collectionId/upload" element={<UploadPage />} />
+              <Route path="/cards/:cardId" element={<CardDetailPage />} />
             </Routes>
           </Box>
         </Router>
