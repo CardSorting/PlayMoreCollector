@@ -167,16 +167,29 @@ const CardUpload: React.FC<CardUploadProps> = ({
   };
 
   return (
-    <Box sx={{ width: '100%', maxWidth: 500, mx: 'auto', p: 2 }}>
-      <Paper sx={{ p: 2 }}>
-        <Tabs value={tabValue} onChange={handleTabChange} centered>
+    <Box sx={{ width: '100%', maxWidth: 800, mx: 'auto', p: 3 }}>
+      <Paper sx={{ p: 4, minHeight: 400 }}>
+        <Tabs 
+          value={tabValue} 
+          onChange={handleTabChange} 
+          centered
+          sx={{ 
+            mb: 2,
+            '& .MuiTab-root': {
+              fontSize: '1.1rem',
+              py: 2,
+              px: 3,
+              minHeight: 60
+            }
+          }}
+        >
           <Tab 
-            icon={<CloudUpload />} 
+            icon={<CloudUpload sx={{ fontSize: 28 }} />} 
             label="Upload File" 
             iconPosition="start"
           />
           <Tab 
-            icon={<CameraAlt />} 
+            icon={<CameraAlt sx={{ fontSize: 28 }} />} 
             label="Take Photo" 
             iconPosition="start"
           />
@@ -186,39 +199,45 @@ const CardUpload: React.FC<CardUploadProps> = ({
           <Paper
             {...getRootProps()}
             sx={{
-              p: 4,
+              p: 6,
               textAlign: 'center',
               cursor: isLoading ? 'default' : 'pointer',
-              border: '2px dashed',
+              border: '3px dashed',
               borderColor: isDragActive ? 'primary.main' : 'grey.300',
               backgroundColor: isDragActive ? 'action.hover' : 'background.paper',
               '&:hover': {
                 borderColor: 'primary.main',
-                backgroundColor: 'action.hover'
+                backgroundColor: 'action.hover',
+                transform: 'translateY(-2px)',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
               },
-              transition: 'all 0.2s ease-in-out',
-              mt: 2
+              transition: 'all 0.3s ease-in-out',
+              mt: 3,
+              minHeight: 300,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center'
             }}
           >
             <input {...getInputProps()} />
             
             {isLoading ? (
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                <CircularProgress />
-                <Typography variant="body2" color="text.secondary">
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                <CircularProgress size={60} />
+                <Typography variant="h6" color="text.secondary">
                   Processing card image...
                 </Typography>
               </Box>
             ) : (
-              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-                <CloudUpload sx={{ fontSize: 48, color: 'primary.main' }} />
-                <Typography variant="h6">
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, maxWidth: 400 }}>
+                <CloudUpload sx={{ fontSize: 80, color: 'primary.main' }} />
+                <Typography variant="h4" component="h2" sx={{ fontWeight: 500 }}>
                   {isDragActive ? 'Drop the image here' : 'Upload Card Image'}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400 }}>
                   Drag & drop a card image here, or click to select
                 </Typography>
-                <Typography variant="caption" color="text.secondary">
+                <Typography variant="body1" color="text.secondary" sx={{ opacity: 0.8 }}>
                   Supports: JPEG, PNG, GIF, BMP, WebP
                 </Typography>
               </Box>
@@ -227,26 +246,42 @@ const CardUpload: React.FC<CardUploadProps> = ({
         )}
 
         {tabValue === 1 && (
-          <Box sx={{ mt: 2, textAlign: 'center' }}>
+          <Box sx={{ mt: 4, textAlign: 'center' }}>
             {!cameraSupported ? (
-              <Alert severity="warning" sx={{ mb: 2 }}>
-                {cameraError || 'Camera not supported on this device'}
+              <Alert severity="warning" sx={{ mb: 4, p: 2 }}>
+                <Typography variant="h6" sx={{ mb: 1 }}>
+                  Camera Not Available
+                </Typography>
+                <Typography variant="body2">
+                  {cameraError || 'Camera not supported on this device'}
+                </Typography>
               </Alert>
             ) : (
-              <Button
-                variant="contained"
-                startIcon={<PhotoCamera />}
-                onClick={handleCameraOpen}
-                disabled={isLoading}
-                size="large"
-                sx={{ mb: 2 }}
-              >
-                Open Camera
-              </Button>
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+                <PhotoCamera sx={{ fontSize: 80, color: 'primary.main' }} />
+                <Typography variant="h4" component="h2" sx={{ fontWeight: 500 }}>
+                  Take a Photo
+                </Typography>
+                <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400, mb: 2 }}>
+                  Capture your card using your device's camera
+                </Typography>
+                <Button
+                  variant="contained"
+                  startIcon={<PhotoCamera />}
+                  onClick={handleCameraOpen}
+                  disabled={isLoading}
+                  size="large"
+                  sx={{ 
+                    px: 4, 
+                    py: 2, 
+                    fontSize: '1.1rem',
+                    borderRadius: 2
+                  }}
+                >
+                  Open Camera
+                </Button>
+              </Box>
             )}
-            <Typography variant="body2" color="text.secondary">
-              Take a photo of your card using your device's camera
-            </Typography>
           </Box>
         )}
       </Paper>
@@ -255,10 +290,13 @@ const CardUpload: React.FC<CardUploadProps> = ({
       <Dialog 
         open={cameraOpen} 
         onClose={handleCameraClose}
-        maxWidth="md"
+        maxWidth="lg"
         fullWidth
         PaperProps={{
-          sx: { backgroundColor: 'black' }
+          sx: { 
+            backgroundColor: 'black',
+            maxHeight: '90vh'
+          }
         }}
       >
         <DialogTitle sx={{ 
@@ -357,12 +395,16 @@ const CardUpload: React.FC<CardUploadProps> = ({
           {!cameraError && (
             <Button
               variant="contained"
-              startIcon={<PhotoCamera />}
+              startIcon={<PhotoCamera sx={{ fontSize: 28 }} />}
               onClick={capturePhoto}
               size="large"
               sx={{ 
                 backgroundColor: 'white',
                 color: 'black',
+                px: 4,
+                py: 2,
+                fontSize: '1.2rem',
+                borderRadius: 2,
                 '&:hover': {
                   backgroundColor: 'grey.100'
                 }
