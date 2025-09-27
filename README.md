@@ -75,7 +75,7 @@ PlayMoreCollector/
    ```
 
 3. **Access the application:**
-   - Web App: http://localhost:3000 (or http://192.168.1.170:3000 for mobile access)
+   - Web App: https://localhost:3000 (or https://192.168.1.170:3000 for mobile access)
    - API Docs: http://localhost:8000/docs
 
 4. **For mobile testing on your phone:**
@@ -88,9 +88,10 @@ PlayMoreCollector/
 The application now supports live camera capture for taking photos of trading cards:
 
 ### Camera Requirements
-- **Secure Context**: Camera access works on localhost, local network IPs (192.168.x.x, 10.x.x.x), or HTTPS
+- **HTTPS Connection**: Camera access requires HTTPS (now enabled by default)
 - **Modern Browser**: Chrome, Firefox, Safari, or Edge with camera support
 - **Device Camera**: Built-in or external camera device
+- **SSL Certificate**: Self-signed certificate (browser will show security warning - click "Advanced" → "Proceed")
 
 ### Using the Camera
 1. Navigate to the card upload section
@@ -110,9 +111,10 @@ open test-camera.html
 ### Troubleshooting Camera Issues
 - **Permission Denied**: Allow camera access when prompted by your browser
 - **No Camera Found**: Ensure your device has a camera and it's not being used by another application
-- **Secure Context Required**: Make sure you're accessing the app via localhost, local network IP, or HTTPS
+- **HTTPS Required**: Make sure you're accessing the app via HTTPS (https://localhost:3000 or https://192.168.1.170:3000)
+- **SSL Certificate Warning**: Click "Advanced" → "Proceed to localhost (unsafe)" when browser shows security warning
 - **Browser Compatibility**: Use a modern browser that supports the MediaDevices API
-- **Network Access**: For mobile devices, use your computer's IP address (e.g., http://192.168.1.170:3000)
+- **Network Access**: For mobile devices, use your computer's IP address with HTTPS (e.g., https://192.168.1.170:3000)
 
 ### Manual Setup
 
