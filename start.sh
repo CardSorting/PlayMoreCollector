@@ -87,16 +87,22 @@ kill_process() {
 cleanup_ports() {
     print_status "Cleaning up ports $BACKEND_PORT and $FRONTEND_PORT..."
     
-    # Kill processes on backend port
-    local backend_pid=$(get_pid_by_port $BACKEND_PORT)
-    if [ -n "$backend_pid" ]; then
-        kill_process "$backend_pid" "Backend"
+    # Kill all processes on backend port
+    local backend_pids=$(lsof -ti:$BACKEND_PORT 2>/dev/null || echo "")
+    if [ -n "$backend_pids" ]; then
+        print_status "Killing backend processes: $backend_pids"
+        for pid in $backend_pids; do
+            kill_process "$pid" "Backend"
+        done
     fi
     
-    # Kill processes on frontend port
-    local frontend_pid=$(get_pid_by_port $FRONTEND_PORT)
-    if [ -n "$frontend_pid" ]; then
-        kill_process "$frontend_pid" "Frontend"
+    # Kill all processes on frontend port
+    local frontend_pids=$(lsof -ti:$FRONTEND_PORT 2>/dev/null || echo "")
+    if [ -n "$frontend_pids" ]; then
+        print_status "Killing frontend processes: $frontend_pids"
+        for pid in $frontend_pids; do
+            kill_process "$pid" "Frontend"
+        done
     fi
     
     # Clean up PID files

@@ -86,6 +86,32 @@ kill_process_gracefully() {
     fi
 }
 
+# Function to kill all processes on a specific port
+kill_processes_on_port() {
+    local port=$1
+    local service_name=$2
+    
+    local pids=$(lsof -ti:$port 2>/dev/null || echo "")
+    
+    if [ -n "$pids" ]; then
+        print_status "Found processes on port $port: $pids"
+        
+        for pid in $pids; do
+            kill_process_gracefully "$pid" "$service_name" 5
+        done
+        
+        # Double-check and force kill any remaining processes
+        sleep 2
+        local remaining_pids=$(lsof -ti:$port 2>/dev/null || echo "")
+        if [ -n "$remaining_pids" ]; then
+            print_warning "Force killing remaining processes on port $port: $remaining_pids"
+            for pid in $remaining_pids; do
+                kill -9 "$pid" 2>/dev/null || true
+            done
+        fi
+    fi
+}
+
 # Function to stop specific service
 stop_service() {
     local service=$1
@@ -101,11 +127,8 @@ stop_service() {
                 rm -f "$BACKEND_PID_FILE"
             fi
             
-            # Check if still running on port
-            if check_port $BACKEND_PORT; then
-                local backend_pid=$(get_pid_by_port $BACKEND_PORT)
-                kill_process_gracefully "$backend_pid" "Backend" 15
-            fi
+            # Kill all processes on backend port
+            kill_processes_on_port $BACKEND_PORT "Backend"
             ;;
             
         "frontend")
@@ -118,11 +141,8 @@ stop_service() {
                 rm -f "$FRONTEND_PID_FILE"
             fi
             
-            # Check if still running on port
-            if check_port $FRONTEND_PORT; then
-                local frontend_pid=$(get_pid_by_port $FRONTEND_PORT)
-                kill_process_gracefully "$frontend_pid" "Frontend" 10
-            fi
+            # Kill all processes on frontend port
+            kill_processes_on_port $FRONTEND_PORT "Frontend"
             ;;
             
         "all"|*)
@@ -143,15 +163,8 @@ stop_service() {
             fi
             
             # Cleanup any remaining processes on ports
-            if check_port $BACKEND_PORT; then
-                local backend_pid=$(get_pid_by_port $BACKEND_PORT)
-                kill_process_gracefully "$backend_pid" "Backend" 5
-            fi
-            
-            if check_port $FRONTEND_PORT; then
-                local frontend_pid=$(get_pid_by_port $FRONTEND_PORT)
-                kill_process_gracefully "$frontend_pid" "Frontend" 5
-            fi
+            kill_processes_on_port $BACKEND_PORT "Backend"
+            kill_processes_on_port $FRONTEND_PORT "Frontend"
             ;;
     esac
 }
