@@ -13,12 +13,19 @@ class MoondreamService:
         self.base_url = settings.moondream_base_url
         
         # Initialize the Moondream model
-        if self.api_key and self.api_key != "your_moondream_api_key_here":
-            # Use Moondream Cloud
-            self.model = md.vl(api_key=self.api_key)
+        # Hardcoded API key for testing
+        hardcoded_api_key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlfaWQiOiJiMmZkMDE3OS0yOTBiLTRkNjUtYWMyMy1jYTJmNzA0NGEzNzEiLCJvcmdfaWQiOiJqR0EyY2RNMlBZcThvRW52elVKSDdTR0ZoUkdiYVU3bSIsImlhdCI6MTc1OTAxMjk3NSwidmVyIjoxfQ.Cy4yiXwDprhuGmiOX5ni0rZL1D1VxiEA3qtkrUYNsRI"
+        
+        if hardcoded_api_key:
+            # Use Moondream Cloud with hardcoded API key
+            self.model = md.vl(api_key=hardcoded_api_key)
+            self.has_api_key = True
+            print("✅ Using hardcoded Moondream API key")
         else:
-            # Fallback to local server if no API key
-            self.model = md.vl(endpoint=f"{self.base_url}/v1")
+            # No API key provided - service will return empty results
+            self.model = None
+            self.has_api_key = False
+            print("⚠️  No Moondream API key provided. Please get a free API key from https://moondream.ai/")
         
     def _base64_to_image(self, image_base64: str) -> Image.Image:
         """Convert base64 string to PIL Image."""
@@ -36,6 +43,10 @@ class MoondreamService:
 
     async def caption_image(self, image_base64: str, length: str = "normal") -> str:
         """Generate a caption for an image using Moondream's caption capability."""
+        if not self.has_api_key or not self.model:
+            print("⚠️  Moondream API key not available")
+            return ""
+        
         try:
             image = self._base64_to_image(image_base64)
             result = self.model.caption(image, length=length)
@@ -46,6 +57,10 @@ class MoondreamService:
 
     async def extract_text_from_image(self, image_base64: str) -> str:
         """Extract text from an image using Moondream's query capability for OCR."""
+        if not self.has_api_key or not self.model:
+            print("⚠️  Moondream API key not available")
+            return ""
+        
         try:
             image = self._base64_to_image(image_base64)
             result = self.model.query(image, "Extract all text from this image. List each line of text separately.")
@@ -56,6 +71,10 @@ class MoondreamService:
     
     async def parse_card_with_query(self, image_base64: str) -> Dict[str, Any]:
         """Parse card information using Moondream's query capability."""
+        if not self.has_api_key or not self.model:
+            print("⚠️  Moondream API key not available")
+            return {}
+        
         try:
             image = self._base64_to_image(image_base64)
             
@@ -121,6 +140,10 @@ class MoondreamService:
     
     async def query_image(self, image_base64: str, question: str) -> str:
         """Query an image with a specific question using Moondream."""
+        if not self.has_api_key or not self.model:
+            print("⚠️  Moondream API key not available")
+            return ""
+        
         try:
             image = self._base64_to_image(image_base64)
             result = self.model.query(image, question)
@@ -131,6 +154,10 @@ class MoondreamService:
 
     async def detect_objects(self, image_base64: str, object_name: str) -> list:
         """Detect specific objects in an image and return bounding boxes."""
+        if not self.has_api_key or not self.model:
+            print("⚠️  Moondream API key not available")
+            return []
+        
         try:
             image = self._base64_to_image(image_base64)
             result = self.model.detect(image, object_name)
@@ -141,6 +168,10 @@ class MoondreamService:
 
     async def point_to_object(self, image_base64: str, object_name: str) -> list:
         """Get coordinates of specific objects in an image."""
+        if not self.has_api_key or not self.model:
+            print("⚠️  Moondream API key not available")
+            return []
+        
         try:
             image = self._base64_to_image(image_base64)
             result = self.model.point(image, object_name)

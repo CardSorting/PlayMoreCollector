@@ -111,10 +111,11 @@ async def upload_card_image(file: UploadFile = File(...)):
 @router.post("/parse", response_model=CardParseResponse)
 async def parse_card_from_image(request: CardParseRequest, db: Session = Depends(get_db)):
     """Parse card information from an uploaded image"""
-    # Verify collection exists
-    collection = db.query(Collection).filter(Collection.id == request.collection_id).first()
-    if not collection:
-        raise HTTPException(status_code=404, detail="Collection not found")
+    # Verify collection exists (only if collection_id is provided)
+    if request.collection_id:
+        collection = db.query(Collection).filter(Collection.id == request.collection_id).first()
+        if not collection:
+            raise HTTPException(status_code=404, detail="Collection not found")
     
     # Initialize services
     moondream_service = MoondreamService()
