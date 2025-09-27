@@ -111,6 +111,9 @@ const CardUpload: React.FC<CardUploadProps> = ({
       stream.getTracks().forEach(track => track.stop());
       setStream(null);
     }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
     setCapturedImage(null);
   };
 
@@ -311,7 +314,7 @@ const CardUpload: React.FC<CardUploadProps> = ({
                   height: 'auto',
                   maxWidth: '100%',
                   maxHeight: '70vh',
-                  display: 'block',
+                  display: stream ? 'block' : 'none',
                   aspectRatio: '1/1',
                   objectFit: 'cover'
                 }}
@@ -395,12 +398,14 @@ const CardUpload: React.FC<CardUploadProps> = ({
             <Box sx={{ display: 'flex', gap: 2 }}>
               <Button
                 variant="outlined"
-                onClick={() => {
+                onClick={async () => {
                   setCapturedImage(null);
-                  // Restart camera stream if it was stopped
-                  if (!stream && videoRef.current) {
+                  // Stop current stream and restart camera to ensure it's working
+                  stopCamera();
+                  // Small delay to ensure stream is properly stopped
+                  setTimeout(() => {
                     startCamera();
-                  }
+                  }, 100);
                 }}
                 sx={{ 
                   borderColor: 'white',
