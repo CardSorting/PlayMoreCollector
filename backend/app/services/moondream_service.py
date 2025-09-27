@@ -1,8 +1,9 @@
-import httpx
+import moondream as md
 import base64
-import json
 import re
-from typing import Dict, Any
+from typing import Dict, Any, Optional
+from PIL import Image
+import io
 from ..config import settings
 
 
@@ -11,26 +12,44 @@ class MoondreamService:
         self.api_key = settings.moondream_api_key
         self.base_url = settings.moondream_base_url
         
-    async def extract_text_from_image(self, image_base64: str) -> str:
-        """Extract text from an image using Moondream's OCR capability."""
+        # Initialize the Moondream model
+        if self.api_key and self.api_key != "your_moondream_api_key_here":
+            # Use Moondream Cloud
+            self.model = md.vl(api_key=self.api_key)
+        else:
+            # Fallback to local server if no API key
+            self.model = md.vl(endpoint=f"{self.base_url}/v1")
+        
+    def _base64_to_image(self, image_base64: str) -> Image.Image:
+        """Convert base64 string to PIL Image."""
         try:
-            async with httpx.AsyncClient() as client:
-                response = await client.post(
-                    f"{self.base_url}/ocr",
-                    headers={
-                        "Content-Type": "application/json",
-                        "Authorization": f"Bearer {self.api_key}"
-                    },
-                    json={"image": image_base64},
-                    timeout=30.0
-                )
-                
-                if response.status_code == 200:
-                    data = response.json()
-                    return data.get("text", "")
-                else:
-                    raise Exception(f"Moondream API error: {response.status_code} - {response.text}")
-                    
+            # Remove data URL prefix if present
+            if ',' in image_base64:
+                image_base64 = image_base64.split(',')[1]
+            
+            image_data = base64.b64decode(image_base64)
+            image = Image.open(io.BytesIO(image_data))
+            return image
+        except Exception as e:
+            print(f"Error converting base64 to image: {e}")
+            raise
+
+    async def caption_image(self, image_base64: str, length: str = "normal") -> str:
+        """Generate a caption for an image using Moondream's caption capability."""
+        try:
+            image = self._base64_to_image(image_base64)
+            result = self.model.caption(image, length=length)
+            return result["caption"]
+        except Exception as e:
+            print(f"Error generating caption with Moondream: {e}")
+            return ""
+
+    async def extract_text_from_image(self, image_base64: str) -> str:
+        """Extract text from an image using Moondream's query capability for OCR."""
+        try:
+            image = self._base64_to_image(image_base64)
+            result = self.model.query(image, "Extract all text from this image. List each line of text separately.")
+            return result["answer"]
         except Exception as e:
             print(f"Error extracting text with Moondream: {e}")
             return ""
@@ -38,64 +57,61 @@ class MoondreamService:
     async def parse_card_with_query(self, image_base64: str) -> Dict[str, Any]:
         """Parse card information using Moondream's query capability."""
         try:
-            async with httpx.AsyncClient() as client:
-                # Query for card name
-                name_response = await self._query_image(
-                    image_base64, 
-                    "What is the name of this trading card?"
-                )
-                
-                # Query for card type
-                type_response = await self._query_image(
-                    image_base64, 
-                    "What type of card is this? (Creature, Instant, Sorcery, etc.)"
-                )
-                
-                # Query for mana cost
-                mana_response = await self._query_image(
-                    image_base64, 
-                    "What is the mana cost of this card?"
-                )
-                
-                # Query for power/toughness if it's a creature
-                power_toughness_response = await self._query_image(
-                    image_base64, 
-                    "What is the power and toughness of this creature? (format: X/Y)"
-                )
-                
-                # Query for set information
-                set_response = await self._query_image(
-                    image_base64, 
-                    "What set is this card from?"
-                )
-                
-                # Query for rarity
-                rarity_response = await self._query_image(
-                    image_base64, 
-                    "What is the rarity of this card? (Common, Uncommon, Rare, Mythic)"
-                )
-                
-                card_data = {}
-                
-                if name_response:
-                    card_data["name"] = name_response
-                if type_response:
-                    card_data["type"] = type_response
-                if mana_response:
-                    card_data["manaCost"] = mana_response
-                if set_response:
-                    card_data["set"] = set_response
-                if rarity_response:
-                    card_data["rarity"] = rarity_response
-                
-                # Parse power/toughness if present
-                if power_toughness_response:
-                    match = re.search(r'(\d+)/(\d+)', power_toughness_response)
-                    if match:
-                        card_data["power"] = match.group(1)
-                        card_data["toughness"] = match.group(2)
-                
-                return card_data
+            image = self._base64_to_image(image_base64)
+            
+            # First, get a general caption to understand the card
+            caption_result = self.model.caption(image, length="normal")
+            caption = caption_result["caption"]
+            
+            # Query for card name
+            name_result = self.model.query(image, "What is the name of this trading card?")
+            name_response = name_result["answer"]
+            
+            # Query for card type
+            type_result = self.model.query(image, "What type of card is this? (Creature, Instant, Sorcery, etc.)")
+            type_response = type_result["answer"]
+            
+            # Query for mana cost
+            mana_result = self.model.query(image, "What is the mana cost of this card?")
+            mana_response = mana_result["answer"]
+            
+            # Query for power/toughness if it's a creature
+            power_toughness_result = self.model.query(image, "What is the power and toughness of this creature? (format: X/Y)")
+            power_toughness_response = power_toughness_result["answer"]
+            
+            # Query for set information
+            set_result = self.model.query(image, "What set is this card from?")
+            set_response = set_result["answer"]
+            
+            # Query for rarity
+            rarity_result = self.model.query(image, "What is the rarity of this card? (Common, Uncommon, Rare, Mythic)")
+            rarity_response = rarity_result["answer"]
+            
+            card_data = {}
+            
+            # Add caption for general context
+            if caption:
+                card_data["caption"] = caption
+            
+            if name_response:
+                card_data["name"] = name_response
+            if type_response:
+                card_data["type"] = type_response
+            if mana_response:
+                card_data["manaCost"] = mana_response
+            if set_response:
+                card_data["set"] = set_response
+            if rarity_response:
+                card_data["rarity"] = rarity_response
+            
+            # Parse power/toughness if present
+            if power_toughness_response:
+                match = re.search(r'(\d+)/(\d+)', power_toughness_response)
+                if match:
+                    card_data["power"] = match.group(1)
+                    card_data["toughness"] = match.group(2)
+            
+            return card_data
                 
         except Exception as e:
             print(f"Error parsing card with Moondream query: {e}")
@@ -103,33 +119,35 @@ class MoondreamService:
             extracted_text = await self.extract_text_from_image(image_base64)
             return self.parse_card_text(extracted_text)
     
-    async def _query_image(self, image_base64: str, question: str) -> str:
-        """Helper method to query an image with a specific question."""
+    async def query_image(self, image_base64: str, question: str) -> str:
+        """Query an image with a specific question using Moondream."""
         try:
-            async with httpx.AsyncClient() as client:
-                response = await client.post(
-                    f"{self.base_url}/query",
-                    headers={
-                        "Content-Type": "application/json",
-                        "Authorization": f"Bearer {self.api_key}"
-                    },
-                    json={
-                        "image": image_base64,
-                        "question": question
-                    },
-                    timeout=30.0
-                )
-                
-                if response.status_code == 200:
-                    data = response.json()
-                    return data.get("answer", "")
-                else:
-                    print(f"Moondream query error: {response.status_code} - {response.text}")
-                    return ""
-                    
+            image = self._base64_to_image(image_base64)
+            result = self.model.query(image, question)
+            return result["answer"]
         except Exception as e:
             print(f"Error querying image: {e}")
             return ""
+
+    async def detect_objects(self, image_base64: str, object_name: str) -> list:
+        """Detect specific objects in an image and return bounding boxes."""
+        try:
+            image = self._base64_to_image(image_base64)
+            result = self.model.detect(image, object_name)
+            return result["objects"]
+        except Exception as e:
+            print(f"Error detecting objects: {e}")
+            return []
+
+    async def point_to_object(self, image_base64: str, object_name: str) -> list:
+        """Get coordinates of specific objects in an image."""
+        try:
+            image = self._base64_to_image(image_base64)
+            result = self.model.point(image, object_name)
+            return result["points"]
+        except Exception as e:
+            print(f"Error pointing to object: {e}")
+            return []
     
     def parse_card_text(self, extracted_text: str) -> Dict[str, Any]:
         """Parse card information from extracted text."""

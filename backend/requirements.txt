@@ -8,6 +8,7 @@ python-jose[cryptography]==3.3.0
 passlib[bcrypt]==1.7.4
 python-dotenv==1.0.0
 httpx==0.25.2
-pillow==10.1.0
+pillow>=10.4.0
 pydantic==2.5.0
 pydantic-settings==2.0.3
+moondream==0.1.1
