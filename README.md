@@ -59,8 +59,27 @@ PlayMoreCollector/
 - Python 3.8 or higher
 - Node.js 16 or higher
 - npm or yarn
+- `lsof` command (for port management)
 
-### Backend Setup
+### Quick Start (Recommended)
+
+1. **Run the automated setup script:**
+   ```bash
+   ./setup.sh
+   ```
+
+2. **Start all services with one command:**
+   ```bash
+   ./start.sh
+   ```
+
+3. **Access the application:**
+   - Web App: http://localhost:3000
+   - API Docs: http://localhost:8000/docs
+
+### Manual Setup
+
+#### Backend Setup
 
 1. Navigate to the backend directory:
    ```bash
@@ -89,9 +108,7 @@ PlayMoreCollector/
    python run.py
    ```
 
-The backend will be available at `http://localhost:8000`
-
-### Frontend Setup
+#### Frontend Setup
 
 1. Navigate to the frontend directory:
    ```bash
@@ -113,8 +130,6 @@ The backend will be available at `http://localhost:8000`
    ```bash
    npm run dev
    ```
-
-The frontend will be available at `http://localhost:3000`
 
 ## API Documentation
 
@@ -156,18 +171,73 @@ CORS_ORIGINS=["http://localhost:3000"]
 VITE_API_URL=http://localhost:8000
 ```
 
+## Service Management Scripts
+
+The project includes comprehensive management scripts for easy service control:
+
+### Start Services
+```bash
+./start.sh [command]
+```
+
+**Commands:**
+- `start` - Start all services (default)
+- `stop` - Stop all services
+- `restart` - Restart all services
+- `status` - Show service status
+- `logs` - Show logs [backend|frontend|both]
+- `cleanup` - Clean up ports and processes
+- `setup` - Setup environment
+
+### Stop Services
+```bash
+./stop.sh [backend|frontend|all]
+```
+
+### Monitor Services
+```bash
+./monitor.sh [command]
+```
+
+**Commands:**
+- `status` - Show detailed service status (default)
+- `monitor` - Monitor services continuously
+- `backend` - Check backend health only
+- `frontend` - Check frontend health only
+- `logs [n]` - Show recent monitor logs
+
+### Examples
+```bash
+# Start all services
+./start.sh
+
+# Check status
+./start.sh status
+
+# View backend logs
+./start.sh logs backend
+
+# Stop all services
+./stop.sh
+
+# Monitor services continuously
+./monitor.sh monitor
+```
+
 ## Development
 
 ### Backend Development
 - The backend uses FastAPI with automatic reloading
 - Database migrations are handled automatically
 - API endpoints are documented with OpenAPI/Swagger
+- Managed by startup scripts with PID tracking
 
 ### Frontend Development
 - Uses Vite with TypeScript for fast development
 - Hot module replacement (HMR) enabled
 - Material-UI for consistent design
 - Built-in proxy for API requests
+- Managed by startup scripts with PID tracking
 
 ## Deployment
 
