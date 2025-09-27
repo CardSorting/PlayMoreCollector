@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 3000,
-    host: true,
+    host: true, // Allow external connections for mobile access
+    https: true, // Enable HTTPS for camera access
     proxy: {
       '/api': {
         target: 'http://localhost:8000',

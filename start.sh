@@ -233,6 +233,22 @@ stop_services() {
     print_success "All services stopped"
 }
 
+# Function to get local IP address
+get_local_ip() {
+    local ip=""
+    
+    # Try different methods to get the local IP
+    if command -v ifconfig >/dev/null 2>&1; then
+        ip=$(ifconfig | grep "inet " | grep -v 127.0.0.1 | awk '{print $2}' | head -1)
+    fi
+    
+    if [ -z "$ip" ] && command -v ip >/dev/null 2>&1; then
+        ip=$(ip route get 1 | awk '{print $NF;exit}')
+    fi
+    
+    echo "$ip"
+}
+
 # Function to show status
 show_status() {
     print_status "PlayMore Collector Service Status:"
@@ -259,6 +275,21 @@ show_status() {
     echo "  Backend API: http://localhost:$BACKEND_PORT"
     echo "  API Docs: http://localhost:$BACKEND_PORT/docs"
     echo "  Frontend: http://localhost:$FRONTEND_PORT"
+    
+    # Show mobile access info if services are running
+    if check_port $BACKEND_PORT && check_port $FRONTEND_PORT; then
+        local local_ip=$(get_local_ip)
+        if [ -n "$local_ip" ] && [[ $local_ip =~ ^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+            echo
+            print_status "Mobile Access (same WiFi network):"
+            echo "  📱 Web App: http://$local_ip:$FRONTEND_PORT"
+            echo "  📱 API: http://$local_ip:$BACKEND_PORT"
+            echo "  📱 API Docs: http://$local_ip:$BACKEND_PORT/docs"
+            echo
+            print_warning "For mobile setup, run: ./mobile-setup.sh"
+        fi
+    fi
+    
     echo "  Logs: ./$LOG_DIR/"
 }
 

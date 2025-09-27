@@ -15,8 +15,15 @@ class Settings(BaseSettings):
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
     
-    # CORS
-    cors_origins: List[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    # CORS - Allow mobile access from local network
+    cors_origins: List[str] = [
+        "http://localhost:3000", 
+        "http://127.0.0.1:3000",
+        "http://0.0.0.0:3000"
+    ]
+    
+    # Allow any origin for mobile testing (can be restricted in production)
+    cors_allow_any_origin: bool = True
     
     class Config:
         env_file = ".env"

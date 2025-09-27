@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useRef, useEffect } from 'react';
 import { useDropzone } from 'react-dropzone';
 import {
   Box,
@@ -6,9 +6,17 @@ import {
   Button,
   CircularProgress,
   Alert,
-  Paper
+  Paper,
+  Tabs,
+  Tab,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  IconButton
 } from '@mui/material';
-import { CloudUpload, Image } from '@mui/icons-material';
+import { CloudUpload, CameraAlt, Close, PhotoCamera } from '@mui/icons-material';
+import { checkCameraSupport, getCameraConstraints, canvasToFile, getCameraErrorMessage } from '../../utils/cameraUtils';
 
 interface CardUploadProps {
   onUpload: (file: File) => void;
@@ -21,6 +29,24 @@ const CardUpload: React.FC<CardUploadProps> = ({
   isLoading = false,
   error = null
 }) => {
+  const [tabValue, setTabValue] = useState(0);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [cameraSupported, setCameraSupported] = useState(true);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // Check camera support on component mount
+  useEffect(() => {
+    const capabilities = checkCameraSupport();
+    setCameraSupported(capabilities.hasCamera && capabilities.hasGetUserMedia && capabilities.isSecureContext);
+    if (capabilities.error) {
+      setCameraError(capabilities.error);
+    }
+  }, []);
+
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
       onUpload(acceptedFiles[0]);
@@ -36,48 +62,291 @@ const CardUpload: React.FC<CardUploadProps> = ({
     disabled: isLoading
   });
 
+  const startCamera = async () => {
+    try {
+      setCameraError(null);
+      const constraints = getCameraConstraints();
+      const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+      setStream(mediaStream);
+      if (videoRef.current) {
+        videoRef.current.srcObject = mediaStream;
+      }
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      const errorMessage = getCameraErrorMessage(error as Error);
+      setCameraError(errorMessage);
+    }
+  };
+
+  const stopCamera = () => {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      setStream(null);
+    }
+    setCapturedImage(null);
+  };
+
+  const capturePhoto = () => {
+    if (videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      const context = canvas.getContext('2d');
+      
+      if (context) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0);
+        
+        const imageDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        setCapturedImage(imageDataUrl);
+      }
+    }
+  };
+
+  const useCapturedImage = async () => {
+    if (capturedImage && canvasRef.current) {
+      try {
+        const file = await canvasToFile(canvasRef.current, 'camera-capture.jpg', 0.8);
+        onUpload(file);
+        setCameraOpen(false);
+        stopCamera();
+      } catch (error) {
+        console.error('Error converting captured image:', error);
+        setCameraError('Failed to process captured image');
+      }
+    }
+  };
+
+  const handleTabChange = (_event: React.SyntheticEvent, newValue: number) => {
+    setTabValue(newValue);
+  };
+
+  const handleCameraOpen = () => {
+    setCameraOpen(true);
+    startCamera();
+  };
+
+  const handleCameraClose = () => {
+    setCameraOpen(false);
+    stopCamera();
+  };
+
   return (
     <Box sx={{ width: '100%', maxWidth: 500, mx: 'auto', p: 2 }}>
-      <Paper
-        {...getRootProps()}
-        sx={{
-          p: 4,
-          textAlign: 'center',
-          cursor: isLoading ? 'default' : 'pointer',
-          border: '2px dashed',
-          borderColor: isDragActive ? 'primary.main' : 'grey.300',
-          backgroundColor: isDragActive ? 'action.hover' : 'background.paper',
-          '&:hover': {
-            borderColor: 'primary.main',
-            backgroundColor: 'action.hover'
-          },
-          transition: 'all 0.2s ease-in-out'
-        }}
-      >
-        <input {...getInputProps()} />
-        
-        {isLoading ? (
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <CircularProgress />
+      <Paper sx={{ p: 2 }}>
+        <Tabs value={tabValue} onChange={handleTabChange} centered>
+          <Tab 
+            icon={<CloudUpload />} 
+            label="Upload File" 
+            iconPosition="start"
+          />
+          <Tab 
+            icon={<CameraAlt />} 
+            label="Take Photo" 
+            iconPosition="start"
+          />
+        </Tabs>
+
+        {tabValue === 0 && (
+          <Paper
+            {...getRootProps()}
+            sx={{
+              p: 4,
+              textAlign: 'center',
+              cursor: isLoading ? 'default' : 'pointer',
+              border: '2px dashed',
+              borderColor: isDragActive ? 'primary.main' : 'grey.300',
+              backgroundColor: isDragActive ? 'action.hover' : 'background.paper',
+              '&:hover': {
+                borderColor: 'primary.main',
+                backgroundColor: 'action.hover'
+              },
+              transition: 'all 0.2s ease-in-out',
+              mt: 2
+            }}
+          >
+            <input {...getInputProps()} />
+            
+            {isLoading ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                <CircularProgress />
+                <Typography variant="body2" color="text.secondary">
+                  Processing card image...
+                </Typography>
+              </Box>
+            ) : (
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+                <CloudUpload sx={{ fontSize: 48, color: 'primary.main' }} />
+                <Typography variant="h6">
+                  {isDragActive ? 'Drop the image here' : 'Upload Card Image'}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  Drag & drop a card image here, or click to select
+                </Typography>
+                <Typography variant="caption" color="text.secondary">
+                  Supports: JPEG, PNG, GIF, BMP, WebP
+                </Typography>
+              </Box>
+            )}
+          </Paper>
+        )}
+
+        {tabValue === 1 && (
+          <Box sx={{ mt: 2, textAlign: 'center' }}>
+            {!cameraSupported ? (
+              <Alert severity="warning" sx={{ mb: 2 }}>
+                {cameraError || 'Camera not supported on this device'}
+              </Alert>
+            ) : (
+              <Button
+                variant="contained"
+                startIcon={<PhotoCamera />}
+                onClick={handleCameraOpen}
+                disabled={isLoading}
+                size="large"
+                sx={{ mb: 2 }}
+              >
+                Open Camera
+              </Button>
+            )}
             <Typography variant="body2" color="text.secondary">
-              Processing card image...
-            </Typography>
-          </Box>
-        ) : (
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <CloudUpload sx={{ fontSize: 48, color: 'primary.main' }} />
-            <Typography variant="h6">
-              {isDragActive ? 'Drop the image here' : 'Upload Card Image'}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              Drag & drop a card image here, or click to select
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              Supports: JPEG, PNG, GIF, BMP, WebP
+              Take a photo of your card using your device's camera
             </Typography>
           </Box>
         )}
       </Paper>
+
+      {/* Camera Dialog */}
+      <Dialog 
+        open={cameraOpen} 
+        onClose={handleCameraClose}
+        maxWidth="md"
+        fullWidth
+        PaperProps={{
+          sx: { backgroundColor: 'black' }
+        }}
+      >
+        <DialogTitle sx={{ 
+          display: 'flex', 
+          justifyContent: 'space-between', 
+          alignItems: 'center',
+          color: 'white'
+        }}>
+          <Typography variant="h6">Take Photo</Typography>
+          <IconButton onClick={handleCameraClose} sx={{ color: 'white' }}>
+            <Close />
+          </IconButton>
+        </DialogTitle>
+        
+        <DialogContent sx={{ p: 0, position: 'relative' }}>
+          {cameraError ? (
+            <Box sx={{ p: 3, textAlign: 'center' }}>
+              <Alert severity="error" sx={{ mb: 2 }}>
+                {cameraError}
+              </Alert>
+              <Button
+                variant="outlined"
+                onClick={startCamera}
+                sx={{ 
+                  borderColor: 'white',
+                  color: 'white',
+                  '&:hover': {
+                    borderColor: 'grey.300',
+                    backgroundColor: 'rgba(255,255,255,0.1)'
+                  }
+                }}
+              >
+                Try Again
+              </Button>
+            </Box>
+          ) : !capturedImage ? (
+            <Box sx={{ position: 'relative', width: '100%' }}>
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                style={{
+                  width: '100%',
+                  height: 'auto',
+                  display: 'block'
+                }}
+              />
+              <canvas
+                ref={canvasRef}
+                style={{ display: 'none' }}
+              />
+            </Box>
+          ) : (
+            <Box sx={{ textAlign: 'center' }}>
+              <img
+                src={capturedImage}
+                alt="Captured"
+                style={{
+                  maxWidth: '100%',
+                  maxHeight: '400px',
+                  objectFit: 'contain'
+                }}
+              />
+            </Box>
+          )}
+        </DialogContent>
+        
+        <DialogActions sx={{ 
+          justifyContent: 'center', 
+          p: 2,
+          backgroundColor: 'rgba(0,0,0,0.8)'
+        }}>
+          {!cameraError && !capturedImage && (
+            <Button
+              variant="contained"
+              startIcon={<PhotoCamera />}
+              onClick={capturePhoto}
+              size="large"
+              sx={{ 
+                backgroundColor: 'white',
+                color: 'black',
+                '&:hover': {
+                  backgroundColor: 'grey.100'
+                }
+              }}
+            >
+              Capture Photo
+            </Button>
+          )}
+          {!cameraError && capturedImage && (
+            <Box sx={{ display: 'flex', gap: 2 }}>
+              <Button
+                variant="outlined"
+                onClick={() => setCapturedImage(null)}
+                sx={{ 
+                  borderColor: 'white',
+                  color: 'white',
+                  '&:hover': {
+                    borderColor: 'grey.300',
+                    backgroundColor: 'rgba(255,255,255,0.1)'
+                  }
+                }}
+              >
+                Retake
+              </Button>
+              <Button
+                variant="contained"
+                onClick={useCapturedImage}
+                sx={{ 
+                  backgroundColor: 'white',
+                  color: 'black',
+                  '&:hover': {
+                    backgroundColor: 'grey.100'
+                  }
+                }}
+              >
+                Use Photo
+              </Button>
+            </Box>
+          )}
+        </DialogActions>
+      </Dialog>
       
       {error && (
         <Alert severity="error" sx={{ mt: 2 }}>

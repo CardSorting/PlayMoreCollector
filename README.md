@@ -6,6 +6,7 @@ A modern web application for collecting and organizing trading cards with AI-pow
 
 - **Collection Management**: Create, organize, and manage trading card collections
 - **AI-Powered Card Recognition**: Upload card images and automatically extract card information using Moondream AI
+- **Live Camera Capture**: Take photos of cards directly using your device's camera
 - **Multiple Game Support**: Support for Magic: The Gathering, Pokémon TCG, Yu-Gi-Oh!, and other card games
 - **Modern Web Interface**: Beautiful, responsive UI built with React and Material-UI
 - **RESTful API**: FastAPI backend with comprehensive endpoints
@@ -74,8 +75,43 @@ PlayMoreCollector/
    ```
 
 3. **Access the application:**
-   - Web App: http://localhost:3000
+   - Web App: https://localhost:3000 (HTTPS required for camera access)
    - API Docs: http://localhost:8000/docs
+
+4. **For mobile testing on your phone:**
+   ```bash
+   ./mobile-setup.sh
+   ```
+
+## Camera Features
+
+The application now supports live camera capture for taking photos of trading cards:
+
+### Camera Requirements
+- **HTTPS Connection**: Camera access requires a secure context (HTTPS or localhost)
+- **Modern Browser**: Chrome, Firefox, Safari, or Edge with camera support
+- **Device Camera**: Built-in or external camera device
+
+### Using the Camera
+1. Navigate to the card upload section
+2. Click on the "Take Photo" tab
+3. Click "Open Camera" to start the camera
+4. Position your card in the camera view
+5. Click "Capture Photo" to take the picture
+6. Review the captured image and click "Use Photo" to proceed
+
+### Camera Testing
+A test page is available at `test-camera.html` to verify camera functionality:
+```bash
+# Open the test page in your browser
+open test-camera.html
+```
+
+### Troubleshooting Camera Issues
+- **Permission Denied**: Allow camera access when prompted by your browser
+- **No Camera Found**: Ensure your device has a camera and it's not being used by another application
+- **HTTPS Required**: Make sure you're accessing the app via HTTPS (https://localhost:3000)
+- **Browser Compatibility**: Use a modern browser that supports the MediaDevices API
 
 ### Manual Setup
 
@@ -211,7 +247,7 @@ The project includes comprehensive management scripts for easy service control:
 # Start all services
 ./start.sh
 
-# Check status
+# Check status (includes mobile access URLs)
 ./start.sh status
 
 # View backend logs
@@ -222,7 +258,54 @@ The project includes comprehensive management scripts for easy service control:
 
 # Monitor services continuously
 ./monitor.sh monitor
+
+# Setup mobile access
+./mobile-setup.sh
 ```
+
+## Mobile Testing
+
+The application is configured for mobile testing on your local network:
+
+### Quick Mobile Setup
+```bash
+./mobile-setup.sh
+```
+
+This script will:
+- Detect your local IP address automatically
+- Configure services for mobile access
+- Generate QR codes for easy access (if qrencode is installed)
+- Start services with proper network binding
+- Show mobile access URLs
+
+### Manual Mobile Setup
+1. **Start services normally:**
+   ```bash
+   ./start.sh
+   ```
+
+2. **Find your local IP address:**
+   ```bash
+   ifconfig | grep "inet " | grep -v 127.0.0.1
+   ```
+
+3. **Access from your phone:**
+   - Web App: `http://YOUR_IP:3000`
+   - API Docs: `http://YOUR_IP:8000/docs`
+
+### Mobile Features
+- **Responsive Design**: Optimized for mobile screens
+- **Touch-Friendly**: Material-UI components work well on touch devices
+- **Drag & Drop**: File upload works with mobile file pickers
+- **Camera Integration**: Can upload photos from mobile camera
+- **Offline Capable**: Works with poor network connections
+
+### Troubleshooting Mobile Access
+- Ensure both devices are on the same WiFi network
+- Check your computer's firewall settings
+- Try accessing the API docs first: `http://YOUR_IP:8000/docs`
+- Use the mobile setup script for automatic configuration
 
 ## Development
 
@@ -231,6 +314,7 @@ The project includes comprehensive management scripts for easy service control:
 - Database migrations are handled automatically
 - API endpoints are documented with OpenAPI/Swagger
 - Managed by startup scripts with PID tracking
+- CORS configured for mobile access
 
 ### Frontend Development
 - Uses Vite with TypeScript for fast development
@@ -238,6 +322,7 @@ The project includes comprehensive management scripts for easy service control:
 - Material-UI for consistent design
 - Built-in proxy for API requests
 - Managed by startup scripts with PID tracking
+- Configured for mobile network access
 
 ## Deployment
 
