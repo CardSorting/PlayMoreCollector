@@ -1,90 +1,208 @@
 # PlayMore Collector
 
-A Flutter mobile app that uses Moondream AI Vision to identify trading cards from multiple games and organize them into collections with a beautiful gallery interface.
+A modern web application for collecting and organizing trading cards with AI-powered card recognition. This project has been converted from Flutter to a React/TypeScript frontend with FastAPI backend.
 
 ## Features
 
-- **Multi-Game Support**: Dedicated support for Magic: The Gathering, Pokémon TCG, Yu-Gi-Oh!, and more
-- **AI Vision Recognition**: Uses Moondream AI to extract text and understand trading card images
-- **Game-Specific Parsing**: Automatically detects and parses cards using game-specific AI queries
-- **Smart Field Recognition**: Extracts game-appropriate fields (mana cost, HP, ATK/DEF, etc.)
-- **Collections**: Organize cards into custom collections with preferred game types
-- **Gallery View**: Beautiful grid layout to browse your card collections
-- **Card Details**: Detailed view with full card information and game-specific fields
-- **Camera Integration**: Capture cards directly or import from gallery
-- **Local Storage**: All data stored locally using SQLite
+- **Collection Management**: Create, organize, and manage trading card collections
+- **AI-Powered Card Recognition**: Upload card images and automatically extract card information using Moondream AI
+- **Multiple Game Support**: Support for Magic: The Gathering, Pokémon TCG, Yu-Gi-Oh!, and other card games
+- **Modern Web Interface**: Beautiful, responsive UI built with React and Material-UI
+- **RESTful API**: FastAPI backend with comprehensive endpoints
 
-## Screenshots
+## Tech Stack
 
-The app includes:
-- Home screen with collection overview
-- Camera screen with card frame overlay
-- Collection gallery with card grid
-- Card detail screen with full information
-- Edit card screen for manual corrections
+### Backend
+- **FastAPI**: Modern, fast web framework for building APIs
+- **SQLAlchemy**: SQL toolkit and ORM
+- **PostgreSQL/SQLite**: Database (configurable)
+- **Moondream AI**: AI-powered card recognition and OCR
+- **Python 3.8+**
 
-## Getting Started
+### Frontend
+- **React 18**: Modern React with hooks
+- **TypeScript**: Type-safe JavaScript
+- **Vite**: Fast build tool and development server
+- **Material-UI**: Beautiful React components
+- **Axios**: HTTP client for API communication
+- **React Router**: Client-side routing
+
+## Project Structure
+
+```
+PlayMoreCollector/
+├── backend/                 # FastAPI backend
+│   ├── app/
+│   │   ├── models.py       # Database models
+│   │   ├── schemas.py      # Pydantic schemas
+│   │   ├── routers/        # API routes
+│   │   ├── services/       # Business logic
+│   │   └── main.py         # FastAPI app
+│   ├── requirements.txt    # Python dependencies
+│   └── run.py             # Development server
+├── frontend/               # React frontend
+│   ├── src/
+│   │   ├── components/     # React components
+│   │   ├── pages/         # Page components
+│   │   ├── services/      # API client
+│   │   ├── types/         # TypeScript types
+│   │   └── contexts/      # React contexts
+│   ├── package.json       # Node dependencies
+│   └── tsconfig.json      # TypeScript config
+└── README.md              # This file
+```
+
+## Setup Instructions
 
 ### Prerequisites
 
-- Flutter SDK (>=3.0.0)
-- Android Studio / Xcode for mobile development
-- Camera permissions on device
+- Python 3.8 or higher
+- Node.js 16 or higher
+- npm or yarn
 
-### Installation
+### Backend Setup
 
-1. Clone the repository
-2. Get your free Moondream API key from [https://console.moondream.ai/](https://console.moondream.ai/)
-3. Add your API key to the `.env` file: `MOONDREAM_API_KEY=your_actual_api_key_here`
-4. Run `flutter pub get` to install dependencies
-5. Run `flutter run` to start the app
+1. Navigate to the backend directory:
+   ```bash
+   cd backend
+   ```
 
-### Dependencies
+2. Create a virtual environment:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
 
-- `http`: For making API calls to Moondream AI
-- `flutter_dotenv`: For environment variable management
-- `camera`: For camera functionality
-- `image_picker`: For gallery image selection
-- `sqflite`: For local database storage
-- `provider`: For state management
+3. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## Usage
+4. Set up environment variables:
+   ```bash
+   cp env.example .env
+   # Edit .env with your configuration
+   ```
 
-1. **Create Collections**: Start by creating a collection for your cards
-2. **Add Cards**: Use the camera to capture cards or select from gallery
-3. **Review Results**: Moondream AI will extract and parse card information using advanced vision capabilities
-4. **Edit Details**: Manually edit any incorrectly parsed information
-5. **Browse Gallery**: View your cards in organized collections
+5. Run the backend server:
+   ```bash
+   python run.py
+   ```
 
-## Supported Card Games
+The backend will be available at `http://localhost:8000`
 
-### Magic: The Gathering
-- **Fields**: Name, Mana Cost, Type, Power/Toughness, Rarity, Set, Description
-- **Special Features**: Mana symbol recognition, creature stats, spell types
+### Frontend Setup
 
-### Pokémon TCG
-- **Fields**: Name, HP, Type, Stage, Rarity, Set, Weakness, Resistance, Retreat Cost
-- **Special Features**: Evolution stages, type recognition, battle stats
+1. Navigate to the frontend directory:
+   ```bash
+   cd frontend
+   ```
 
-### Yu-Gi-Oh!
-- **Fields**: Name, Level/Rank, Attribute, Type, ATK/DEF, Rarity, Set, Archetype
-- **Special Features**: Monster levels, attribute recognition, archetype detection
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
 
-## Architecture
+3. Set up environment variables:
+   ```bash
+   cp env.example .env
+   # Edit .env with your API URL
+   ```
 
-- **Models**: `TradingCard` and `Collection` data models with game-specific support
-- **Services**: 
-  - `DatabaseService` for storage
-  - `MoondreamService` for AI vision recognition
-  - `CardGameManager` for managing different game services
-  - Game-specific services (`MagicTheGatheringService`, `PokemonTCGService`, `YuGiOhService`)
-- **Providers**: `CardProvider` for state management with multi-game support
-- **Screens**: Home, Camera, Gallery, Detail, and Edit screens
+4. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+The frontend will be available at `http://localhost:3000`
+
+## API Documentation
+
+Once the backend is running, you can access the interactive API documentation at:
+- Swagger UI: `http://localhost:8000/docs`
+- ReDoc: `http://localhost:8000/redoc`
+
+## Key Features Implementation
+
+### Collections Management
+- Create, read, update, delete collections
+- Track card counts automatically
+- Support for different game types
+
+### Card Recognition
+- Upload card images via drag-and-drop or file picker
+- AI-powered text extraction using Moondream
+- Automatic card data parsing and validation
+- Support for multiple card game formats
+
+### Game-Specific Support
+- Extensible architecture for different card games
+- Game-specific field validation
+- Custom parsing rules per game type
+
+## Environment Variables
+
+### Backend (.env)
+```env
+DATABASE_URL=sqlite:///./play_more_collector.db
+MOONDREAM_API_KEY=your_moondream_api_key_here
+MOONDREAM_BASE_URL=https://api.moondream.ai
+SECRET_KEY=your_secret_key_here
+CORS_ORIGINS=["http://localhost:3000"]
+```
+
+### Frontend (.env)
+```env
+VITE_API_URL=http://localhost:8000
+```
+
+## Development
+
+### Backend Development
+- The backend uses FastAPI with automatic reloading
+- Database migrations are handled automatically
+- API endpoints are documented with OpenAPI/Swagger
+
+### Frontend Development
+- Uses Vite with TypeScript for fast development
+- Hot module replacement (HMR) enabled
+- Material-UI for consistent design
+- Built-in proxy for API requests
+
+## Deployment
+
+### Backend Deployment
+1. Set up a production database (PostgreSQL recommended)
+2. Configure environment variables for production
+3. Use a WSGI server like Gunicorn with Uvicorn workers
+
+### Frontend Deployment
+1. Build the production bundle:
+   ```bash
+   npm run build
+   ```
+2. Serve the build folder with a web server (nginx, Apache, etc.)
 
 ## Contributing
 
-Feel free to submit issues and enhancement requests!
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
 
 ## License
 
 This project is licensed under the MIT License.
+
+## Migration from Flutter
+
+This project was successfully converted from a Flutter mobile app to a web application. Key changes include:
+
+- **Database**: SQLite (Flutter) → SQLAlchemy with PostgreSQL/SQLite (Web)
+- **State Management**: Provider (Flutter) → React Context (Web)
+- **UI Framework**: Material Design (Flutter) → Material-UI (React)
+- **HTTP Client**: http package (Flutter) → Axios (React)
+- **Image Handling**: image_picker (Flutter) → react-dropzone (React)
+
+The core functionality remains the same, with improved web-specific features like drag-and-drop file uploads and responsive design.
