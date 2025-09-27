@@ -91,9 +91,9 @@ export const getCameraConstraints = (): MediaStreamConstraints => {
   return {
     video: {
       facingMode: 'environment', // Prefer back camera on mobile
-      width: { ideal: 1280, min: 640 },
-      height: { ideal: 720, min: 480 },
-      aspectRatio: { ideal: 16/9 }
+      width: { ideal: 1024, min: 640 },
+      height: { ideal: 1024, min: 640 },
+      aspectRatio: { ideal: 1.0 } // 1:1 aspect ratio for square cards
     }
   };
 };

@@ -121,9 +121,21 @@ const CardUpload: React.FC<CardUploadProps> = ({
       const context = canvas.getContext('2d');
       
       if (context) {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        context.drawImage(video, 0, 0);
+        // Set canvas to square dimensions (1:1 aspect ratio)
+        const size = Math.min(video.videoWidth, video.videoHeight);
+        canvas.width = size;
+        canvas.height = size;
+        
+        // Calculate the center crop position
+        const offsetX = (video.videoWidth - size) / 2;
+        const offsetY = (video.videoHeight - size) / 2;
+        
+        // Draw the video frame centered and cropped to square
+        context.drawImage(
+          video, 
+          offsetX, offsetY, size, size,  // Source rectangle (cropped)
+          0, 0, size, size               // Destination rectangle (full canvas)
+        );
         
         const imageDataUrl = canvas.toDataURL('image/jpeg', 0.8);
         setCapturedImage(imageDataUrl);
@@ -288,32 +300,69 @@ const CardUpload: React.FC<CardUploadProps> = ({
               </Button>
             </Box>
           ) : !capturedImage ? (
-            <Box sx={{ position: 'relative', width: '100%' }}>
+            <Box sx={{ position: 'relative', width: '100%', display: 'flex', justifyContent: 'center' }}>
               <video
                 ref={videoRef}
                 autoPlay
                 playsInline
                 muted
                 style={{
-                  width: '100%',
+                  width: 'auto',
                   height: 'auto',
-                  display: 'block'
+                  maxWidth: '100%',
+                  maxHeight: '70vh',
+                  display: 'block',
+                  aspectRatio: '1/1',
+                  objectFit: 'cover'
                 }}
               />
               <canvas
                 ref={canvasRef}
                 style={{ display: 'none' }}
               />
+              {/* Camera overlay for better card framing */}
+              <Box
+                sx={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  transform: 'translate(-50%, -50%)',
+                  width: '80%',
+                  height: '80%',
+                  border: '2px dashed rgba(255,255,255,0.8)',
+                  borderRadius: '8px',
+                  pointerEvents: 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center'
+                }}
+              >
+                <Typography 
+                  variant="body2" 
+                  sx={{ 
+                    color: 'rgba(255,255,255,0.8)',
+                    textAlign: 'center',
+                    backgroundColor: 'rgba(0,0,0,0.5)',
+                    padding: '4px 8px',
+                    borderRadius: '4px'
+                  }}
+                >
+                  Frame your card here
+                </Typography>
+              </Box>
             </Box>
           ) : (
-            <Box sx={{ textAlign: 'center' }}>
+            <Box sx={{ textAlign: 'center', display: 'flex', justifyContent: 'center' }}>
               <img
                 src={capturedImage}
                 alt="Captured"
                 style={{
                   maxWidth: '100%',
-                  maxHeight: '400px',
-                  objectFit: 'contain'
+                  maxHeight: '70vh',
+                  objectFit: 'contain',
+                  aspectRatio: '1/1',
+                  borderRadius: '8px',
+                  border: '2px solid rgba(255,255,255,0.3)'
                 }}
               />
             </Box>
@@ -346,7 +395,13 @@ const CardUpload: React.FC<CardUploadProps> = ({
             <Box sx={{ display: 'flex', gap: 2 }}>
               <Button
                 variant="outlined"
-                onClick={() => setCapturedImage(null)}
+                onClick={() => {
+                  setCapturedImage(null);
+                  // Restart camera stream if it was stopped
+                  if (!stream && videoRef.current) {
+                    startCamera();
+                  }
+                }}
                 sx={{ 
                   borderColor: 'white',
                   color: 'white',
