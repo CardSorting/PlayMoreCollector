@@ -47,6 +47,16 @@ export const collectionsApi = {
   getCards: async (id: string): Promise<TradingCard[]> => {
     const response = await api.get(`/collections/${id}/cards`);
     return response.data;
+  },
+
+  getBySlug: async (slug: string): Promise<CollectionWithCards> => {
+    const response = await api.get(`/collections/slug/${slug}`);
+    return response.data;
+  },
+
+  getCardsBySlug: async (slug: string): Promise<TradingCard[]> => {
+    const response = await api.get(`/collections/slug/${slug}/cards`);
+    return response.data;
   }
 };
 

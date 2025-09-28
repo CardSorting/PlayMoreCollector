@@ -57,7 +57,7 @@ const CardDetailPage: React.FC = () => {
 
   const handleBack = () => {
     if (collection) {
-      navigate(`/collections/${collection.id}`);
+      navigate(`/collections/${collection.slug}`);
     } else {
       navigate('/');
     }

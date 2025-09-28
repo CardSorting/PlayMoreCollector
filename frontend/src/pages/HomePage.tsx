@@ -49,7 +49,7 @@ const HomePage: React.FC = () => {
   };
 
   const handleCollectionClick = (collection: Collection) => {
-    navigate(`/collections/${collection.id}`);
+    navigate(`/collections/${collection.slug}`);
   };
 
   const handleCameraClick = () => {

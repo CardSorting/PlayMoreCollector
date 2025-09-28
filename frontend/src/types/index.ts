@@ -8,6 +8,7 @@ export enum CardGameType {
 export interface Collection {
   id: string;
   name: string;
+  slug: string;
   description?: string;
   cover_image_path?: string;
   date_created: string;
@@ -17,6 +18,7 @@ export interface Collection {
 
 export interface CollectionCreate {
   name: string;
+  slug: string;
   description?: string;
   cover_image_path?: string;
   preferred_game_type?: CardGameType;

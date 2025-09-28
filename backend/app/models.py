@@ -21,6 +21,7 @@ class Collection(Base):
     
     id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
     name = Column(String, nullable=False)
+    slug = Column(String, nullable=False, unique=True)
     description = Column(Text, nullable=True)
     cover_image_path = Column(String, nullable=True)
     date_created = Column(DateTime(timezone=True), server_default=func.now())

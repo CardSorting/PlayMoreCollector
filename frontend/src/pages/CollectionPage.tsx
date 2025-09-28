@@ -17,22 +17,22 @@ import Header from '../components/Layout/Header';
 import CardsGrid from '../components/Cards/CardsGrid';
 
 const CollectionPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
+  const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { state, dispatch } = useApp();
   const [collection, setCollection] = useState<Collection | null>(null);
 
   useEffect(() => {
-    if (id) {
-      loadCollection(id);
-      loadCards(id);
+    if (slug) {
+      loadCollection(slug);
+      loadCards(slug);
     }
-  }, [id]);
+  }, [slug]);
 
-  const loadCollection = async (collectionId: string) => {
+  const loadCollection = async (collectionSlug: string) => {
     try {
       dispatch({ type: 'SET_LOADING', payload: true });
-      const collectionData = await collectionsApi.getById(collectionId);
+      const collectionData = await collectionsApi.getBySlug(collectionSlug);
       setCollection(collectionData);
     } catch (error) {
       dispatch({ type: 'SET_ERROR', payload: 'Failed to load collection' });
@@ -41,9 +41,9 @@ const CollectionPage: React.FC = () => {
     }
   };
 
-  const loadCards = async (collectionId: string) => {
+  const loadCards = async (collectionSlug: string) => {
     try {
-      const cards = await collectionsApi.getCards(collectionId);
+      const cards = await collectionsApi.getCardsBySlug(collectionSlug);
       dispatch({ type: 'SET_CARDS', payload: cards });
     } catch (error) {
       dispatch({ type: 'SET_ERROR', payload: 'Failed to load cards' });
@@ -140,7 +140,7 @@ const CollectionPage: React.FC = () => {
         color="primary"
         aria-label="add card"
         sx={{ position: 'fixed', bottom: 16, right: 16 }}
-        onClick={() => navigate(`/collections/${id}/upload`)}
+        onClick={() => navigate(`/collections/${slug}/upload`)}
       >
         <Add />
       </Fab>

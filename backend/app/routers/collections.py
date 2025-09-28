@@ -27,8 +27,17 @@ def get_or_create_collection_for_game_type(game_type: CardGameType, db: Session)
         CardGameType.OTHER: "Other Cards Collection"
     }
     
+    # Generate slug based on game type
+    game_type_slugs = {
+        CardGameType.MAGIC_THE_GATHERING: "magic-the-gathering",
+        CardGameType.POKEMON: "pokemon",
+        CardGameType.YUGIOH: "yugioh",
+        CardGameType.OTHER: "other-cards"
+    }
+    
     new_collection = Collection(
         name=game_type_names.get(game_type, f"{game_type.value.title()} Collection"),
+        slug=game_type_slugs.get(game_type, game_type.value),
         description=f"Automatically created collection for {game_type_names.get(game_type, game_type.value)} cards",
         preferred_game_type=game_type,
         card_count=0
@@ -45,6 +54,15 @@ async def get_collections(db: Session = Depends(get_db)):
     """Get all collections"""
     collections = db.query(Collection).all()
     return collections
+
+
+@router.get("/slug/{slug}", response_model=CollectionWithCards)
+async def get_collection_by_slug(slug: str, db: Session = Depends(get_db)):
+    """Get a specific collection by slug with its cards"""
+    collection = db.query(Collection).filter(Collection.slug == slug).first()
+    if not collection:
+        raise HTTPException(status_code=404, detail="Collection not found")
+    return collection
 
 
 @router.get("/{collection_id}", response_model=CollectionWithCards)
@@ -96,6 +114,30 @@ async def delete_collection(collection_id: str, db: Session = Depends(get_db)):
     db.delete(db_collection)
     db.commit()
     return {"message": "Collection deleted successfully"}
+
+
+@router.get("/slug/{slug}/cards", response_model=List[dict])
+async def get_collection_cards_by_slug(slug: str, db: Session = Depends(get_db)):
+    """Get all cards in a collection by slug"""
+    collection = db.query(Collection).filter(Collection.slug == slug).first()
+    if not collection:
+        raise HTTPException(status_code=404, detail="Collection not found")
+    
+    cards = db.query(TradingCard).filter(TradingCard.collection_id == collection.id).all()
+    return [
+        {
+            "id": card.id,
+            "name": card.name,
+            "set_name": card.set_name,
+            "rarity": card.rarity,
+            "card_type": card.card_type,
+            "description": card.description,
+            "image_path": card.image_path,
+            "date_added": card.date_added,
+            "game_type": card.game_type.value
+        }
+        for card in cards
+    ]
 
 
 @router.get("/{collection_id}/cards", response_model=List[dict])

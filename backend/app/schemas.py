@@ -6,6 +6,7 @@ from .models import CardGameType
 
 class CollectionBase(BaseModel):
     name: str
+    slug: str
     description: Optional[str] = None
     cover_image_path: Optional[str] = None
     preferred_game_type: Optional[CardGameType] = None
@@ -17,6 +18,7 @@ class CollectionCreate(CollectionBase):
 
 class CollectionUpdate(BaseModel):
     name: Optional[str] = None
+    slug: Optional[str] = None
     description: Optional[str] = None
     cover_image_path: Optional[str] = None
     preferred_game_type: Optional[CardGameType] = None

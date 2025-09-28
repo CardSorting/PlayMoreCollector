@@ -43,7 +43,7 @@ function App() {
           <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/collections/:id" element={<CollectionPage />} />
+              <Route path="/collections/:slug" element={<CollectionPage />} />
               <Route path="/upload" element={<SimpleUploadPage />} />
               <Route path="/cards/:cardId" element={<CardDetailPage />} />
             </Routes>
